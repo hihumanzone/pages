@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IRON TIDE — Cartoon 3D Prototype</title>
+  <title>IRON TIDE — Updated 3-Round Demo (LEAD Society)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
@@ -59,7 +59,7 @@
       box-shadow: 0 1px 0 var(--ink), inset 0 2px 0 rgba(255, 255, 255, 0.35);
     }
     .btn-3d:disabled {
-      opacity: 0.55;
+      opacity: 0.52;
       cursor: not-allowed;
       box-shadow: 0 2px 0 rgba(22, 36, 59, 0.45);
       transform: translateY(2px);
@@ -80,6 +80,7 @@
     .plastic-orange { background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%); color: #ffffff; }
     .plastic-purple { background: linear-gradient(180deg, #c084fc 0%, #9333ea 100%); color: #ffffff; }
     .plastic-white  { background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%); color: #16243b; }
+    .plastic-teal   { background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%); color: #ffffff; }
 
     canvas { display: block; touch-action: manipulation; }
 
@@ -88,11 +89,44 @@
       50% { transform: translateY(-5px); }
     }
     .float-boat { animation: floatSlow 2.6s ease-in-out infinite; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    .pulse-urgent { animation: pulseUrgent 0.7s ease-in-out infinite; }
+
+    /* Paper Code Strip */
+    .code-strip {
+      background: #fffbeb;
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 4px 0 rgba(22, 36, 59, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .code-strip:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(22, 36, 59, 0.25);
+    }
+
+    /* Metallic Armor Card */
+    .armor-card {
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      border: 3px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 5px 0 var(--ink), inset 0 3px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+    .armor-card.selected {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
   </style>
 </head>
 <body class="pb-10">
 
-  <!-- TOP BAR -->
+  <!-- MINIMAL TOP BAR -->
   <header class="sticky top-0 z-40 px-3 pt-3 pb-2 bg-[#dff6ff]/85 backdrop-blur-md">
     <div class="max-w-4xl mx-auto card-3d px-3 py-2 flex items-center justify-between gap-2">
       <!-- Brand -->
@@ -109,13 +143,13 @@
       <!-- 3 Round Tabs -->
       <nav class="flex items-center gap-1.5" aria-label="Rounds">
         <button id="tab-r1" class="btn-3d px-3 py-1.5 text-xs sm:text-sm">1. Hunt</button>
-        <button id="tab-r2" class="btn-3d px-3 py-1.5 text-xs sm:text-sm">2. Shop</button>
-        <button id="tab-r3" class="btn-3d px-3 py-1.5 text-xs sm:text-sm">3. Battle</button>
+        <button id="tab-r2" class="btn-3d px-3 py-1.5 text-xs sm:text-sm">2. Stalls</button>
+        <button id="tab-r3" class="btn-3d px-3 py-1.5 text-xs sm:text-sm">3. 1v1 Battle</button>
       </nav>
 
       <!-- Minimal Controls -->
       <div class="flex items-center gap-1.5">
-        <div class="pill-3d plastic-yellow px-2.5 py-1 text-xs sm:text-sm font-extrabold flex items-center gap-1">
+        <div class="pill-3d plastic-yellow px-2.5 py-1 text-xs sm:text-sm font-extrabold flex items-center gap-1" title="Shared Team Gold">
           🪙 <span id="nav-gold">0</span>
         </div>
         <button id="btn-sound" class="btn-3d plastic-white w-9 h-9 flex items-center justify-center text-sm" title="Sound On/Off">🔊</button>
@@ -132,49 +166,63 @@
 
     <!-- ==================== ROUND 1: TREASURE HUNT ==================== -->
     <section id="view-r1" class="space-y-4">
-      <!-- Top Strip -->
       <div class="card-3d p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="pill-3d bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-extrabold">Round 1 • Phone Logic</span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="pill-3d bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-extrabold">Round 1 • Phone Logic</span>
+            <span class="pill-3d bg-emerald-100 text-emerald-900 px-2.5 py-0.5 text-[11px] font-extrabold">👥 All Teammates Play</span>
+          </div>
           <h2 class="text-2xl sm:text-3xl font-bold mt-1">Treasure Hunt</h2>
         </div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2">
           <div class="pill-3d bg-sky-100 px-3.5 py-1.5 text-center">
-            <div class="text-[10px] font-extrabold uppercase text-sky-700 leading-none">Timer</div>
-            <div id="r1-timer" class="font-code font-bold text-base text-[#16243b]">05:00</div>
+            <div class="text-[10px] font-extrabold uppercase text-sky-700 leading-none">20m Timer</div>
+            <div id="r1-timer" class="font-code font-bold text-base text-[#16243b]">20:00</div>
           </div>
           <button id="btn-go-r2" class="btn-3d plastic-green px-4 py-2.5 text-sm">
-            Shop →
+            Stalls →
           </button>
         </div>
       </div>
 
-      <!-- Clean Progress Line -->
-      <div class="flex items-center justify-between px-2 text-xs sm:text-sm font-extrabold text-slate-700">
-        <span>🧰 Opened: <span id="r1-progress" class="text-[#16243b]">0 / 8</span></span>
-        <span>Pick a chest • 2 tries each</span>
+      <!-- Teamwork Strip -->
+      <div class="card-3d px-4 py-2.5 bg-sky-50 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+        <div class="flex items-center gap-3">
+          <span>🧰 Opened: <span id="r1-progress" class="text-[#16243b]">0 / 8</span></span>
+          <span class="text-slate-600 hidden sm:inline">• Tight timer forces teammates to split chests!</span>
+        </div>
+        <button id="btn-sim-teammate" class="btn-3d plastic-blue px-3 py-1 text-xs">
+          📱 +Teammate Solves (+50G)
+        </button>
       </div>
 
       <!-- Big Chunky Chest Cards -->
       <div id="r1-chest-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
     </section>
 
-    <!-- ==================== ROUND 2: PIRATE STREET ==================== -->
+    <!-- ==================== ROUND 2: THE 3 PIRATE STALLS ==================== -->
     <section id="view-r2" class="hidden space-y-4">
-      <!-- Ship Card -->
+      <!-- Ship Summary Card -->
       <div class="card-3d p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span class="pill-3d bg-sky-100 text-sky-900 px-2.5 py-0.5 text-[11px] font-extrabold">Round 2 • Build Your Ship</span>
-            <h2 class="text-2xl font-bold mt-0.5">Pirate Street</h2>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="pill-3d bg-sky-100 text-sky-900 px-2.5 py-0.5 text-[11px] font-extrabold">Round 2 • 3 Hands-On Stalls</span>
+              <span class="pill-3d bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-extrabold">⏱️ 20m • Split Across Stalls</span>
+            </div>
+            <h2 class="text-2xl font-bold mt-1">Build Your Ship</h2>
           </div>
           <div class="flex items-center gap-2">
-            <button id="btn-bonus-gold" class="btn-3d plastic-yellow px-3 py-2 text-xs">+150G</button>
-            <button id="btn-go-r3" class="btn-3d plastic-red px-4 py-2 text-sm">⚔️ Battle!</button>
+            <div class="pill-3d bg-sky-100 px-3 py-1 text-center">
+              <div class="text-[9px] font-extrabold uppercase text-sky-700 leading-none">Stalls Close</div>
+              <div id="r2-timer" class="font-code font-bold text-sm text-[#16243b]">20:00</div>
+            </div>
+            <button id="btn-bonus-gold" class="btn-3d plastic-yellow px-3 py-2 text-xs" title="Add Demo Gold">+150G</button>
+            <button id="btn-go-r3" class="btn-3d plastic-red px-4 py-2 text-sm">⚔️ 1v1 Finals</button>
           </div>
         </div>
 
-        <!-- Ship Visual + Stats Row -->
+        <!-- Ship Visual + 3 Simple Stats (Zero Weight Math!) -->
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
           <div class="sm:col-span-5 bg-gradient-to-b from-sky-200 to-sky-400 rounded-2xl border-[3px] border-[#16243b] p-2.5 flex flex-col items-center">
             <svg id="ship-svg" viewBox="0 0 260 125" class="w-full max-w-[210px] h-auto float-boat"></svg>
@@ -182,1353 +230,1784 @@
           </div>
 
           <div class="sm:col-span-7 space-y-3">
-            <!-- Weight Meter -->
-            <div class="space-y-1">
-              <div class="flex justify-between text-xs font-extrabold">
-                <span>⚖️ Weight Limit</span>
-                <span id="r2-weight-text">0 / 100 T</span>
-              </div>
-              <div class="w-full h-4 bg-slate-200 rounded-full border-[2.5px] border-[#16243b] overflow-hidden">
-                <div id="r2-weight-bar" class="h-full bg-sky-400 transition-all duration-300" style="width:0%"></div>
-              </div>
-            </div>
-
-            <!-- 3 Big Stat Pills -->
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="bg-emerald-100 border-[2.5px] border-[#16243b] rounded-2xl py-2">
-                <div class="text-[10px] font-extrabold uppercase text-emerald-800">Health</div>
-                <div id="r2-stat-hp" class="font-cartoon text-xl font-bold text-emerald-950">40</div>
+              <div class="bg-emerald-100 border-[2.5px] border-[#16243b] rounded-2xl py-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-emerald-800">❤️ Hull (HP)</div>
+                <div id="r2-stat-hp" class="font-cartoon text-2xl font-bold text-emerald-950">40</div>
               </div>
-              <div class="bg-rose-100 border-[2.5px] border-[#16243b] rounded-2xl py-2">
-                <div class="text-[10px] font-extrabold uppercase text-rose-800">Attack</div>
-                <div id="r2-stat-dmg" class="font-cartoon text-xl font-bold text-rose-950">10</div>
+              <div class="bg-rose-100 border-[2.5px] border-[#16243b] rounded-2xl py-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-rose-800">💥 Cannon</div>
+                <div id="r2-stat-dmg" class="font-cartoon text-2xl font-bold text-rose-950">10</div>
               </div>
-              <div class="bg-amber-100 border-[2.5px] border-[#16243b] rounded-2xl py-2">
-                <div class="text-[10px] font-extrabold uppercase text-amber-800">Fuel / Move</div>
-                <div id="r2-stat-fuel" class="font-cartoon text-xl font-bold text-amber-950">6⛽</div>
+              <div class="bg-amber-100 border-[2.5px] border-[#16243b] rounded-2xl py-2.5">
+                <div class="text-[10px] font-extrabold uppercase text-amber-800">⛽ Fuel / Move</div>
+                <div id="r2-stat-fuel" class="font-cartoon text-2xl font-bold text-amber-950">6⛽</div>
               </div>
             </div>
 
-            <!-- Live Rival Ticker -->
-            <div class="bg-sky-50 border-2 border-sky-300 rounded-xl px-3 py-1.5 text-xs font-bold text-sky-900 truncate">
-              📢 <span id="r2-ticker-text">Kraken bought Heavy Armor Hull!</span>
+            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl px-3 py-2 text-xs font-extrabold text-sky-900 flex items-center justify-between gap-2">
+              <span>🎯 Pay Gold + beat 1 quick hands-on task at each stall to unlock!</span>
+              <span id="r2-power-badge" class="pill-3d bg-white px-2.5 py-0.5 text-[11px] shrink-0">Power: 56</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Market Switcher + Scrapyard Wealth Slider -->
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
-        <div class="flex items-center gap-2">
-          <button id="mkt-new" class="btn-3d px-4 py-2 text-xs sm:text-sm">🏪 New Shop</button>
-          <button id="mkt-scrap" class="btn-3d px-4 py-2 text-xs sm:text-sm">🔧 Scrapyard (50% Off)</button>
-        </div>
-
-        <div id="r2-bracket-wrap" class="hidden flex items-center gap-1.5">
-          <span class="text-xs font-extrabold text-slate-700 mr-1">Gold Level:</span>
-          <button data-bracket="low" class="bracket-btn btn-3d px-2.5 py-1 text-xs">Low</button>
-          <button data-bracket="mid" class="bracket-btn btn-3d px-2.5 py-1 text-xs">Mid</button>
-          <button data-bracket="high" class="bracket-btn btn-3d px-2.5 py-1 text-xs">High</button>
-        </div>
+      <!-- 3 Stall Switcher Buttons -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <button id="stall-cannon" class="btn-3d py-2.5 px-2 text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>💥 Cannon Stall</span>
+          <span class="text-[10px] opacity-90 font-extrabold">Tech • Code Strips</span>
+        </button>
+        <button id="stall-engine" class="btn-3d py-2.5 px-2 text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>⚙️ Engine Stall</span>
+          <span class="text-[10px] opacity-90 font-extrabold">Semi-Tech • Switches</span>
+        </button>
+        <button id="stall-hull" class="btn-3d py-2.5 px-2 text-xs sm:text-sm flex flex-col items-center leading-tight">
+          <span>🛡️ Hull Stall</span>
+          <span class="text-[10px] opacity-90 font-extrabold">Non-Tech • Cards</span>
+        </button>
       </div>
 
-      <!-- Parts Grid -->
-      <div id="r2-parts-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      <!-- Active Stall Parts -->
+      <div id="r2-parts-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
     </section>
 
-    <!-- ==================== ROUND 3: SEA BATTLE ==================== -->
+    <!-- ==================== ROUND 3: OFFLINE 1v1 KNOCKOUT SEA BATTLE ==================== -->
     <section id="view-r3" class="hidden space-y-4">
-      <!-- Top Strip -->
-      <div class="card-3d px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="pill-3d plastic-red px-2.5 py-0.5 text-xs font-bold">Turn <span id="r3-turn">1</span>/12</span>
-          <span id="r3-storm-badge" class="pill-3d bg-amber-100 text-amber-950 px-2.5 py-0.5 text-xs font-extrabold">🌪️ Storm: Turn 4</span>
+      <!-- Top Projector & Bracket Strip -->
+      <div class="card-3d p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="pill-3d bg-emerald-100 text-emerald-950 px-2.5 py-0.5 text-[11px] font-extrabold">📡 100% Offline Projector</span>
+            <span id="r3-stage-badge" class="pill-3d plastic-purple px-2.5 py-0.5 text-[11px] font-bold">🏆 Quarterfinal (Top 8)</span>
+            <span id="r3-storm-badge" class="pill-3d bg-amber-100 text-amber-950 px-2.5 py-0.5 text-[11px] font-extrabold">Turn 1 • Storm at T4</span>
+          </div>
+          <!-- Mode Toggle: Play vs AI OR Live Host (2 Teams) -->
+          <div class="flex items-center gap-1.5">
+            <button id="mode-ai" class="btn-3d px-2.5 py-1 text-[11px]">🤖 vs AI</button>
+            <button id="mode-host" class="btn-3d px-2.5 py-1 text-[11px]">🎤 Host Mode</button>
+          </div>
         </div>
-        <div class="flex items-center gap-1.5 text-xs font-extrabold">
-          <span class="pill-3d bg-emerald-100 px-2.5 py-0.5">❤️ <span id="r3-my-hp">40</span></span>
-          <span class="pill-3d bg-rose-100 px-2.5 py-0.5">💥 <span id="r3-my-dmg">10</span></span>
-          <span class="pill-3d bg-amber-100 px-2.5 py-0.5">⛽ <span id="r3-my-fuel">6</span></span>
+
+        <!-- Head-to-Head Versus Stat Bar (ALL 3 STATS VISIBLE FOR BOTH TEAMS!) -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Team A (Blue / You) -->
+          <div id="card-team-a" class="rounded-2xl border-[3px] border-[#16243b] bg-sky-100 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-cartoon font-bold text-sm sm:text-base text-sky-950 truncate">🔵 <span id="name-a">Team A (You)</span></span>
+              <span id="pos-a" class="font-code text-[11px] font-bold bg-white px-1.5 py-0.5 rounded-lg border-2 border-[#16243b]">B4</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[11px] font-extrabold">
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">❤️ <span id="hp-a">40</span></div>
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">💥 <span id="dmg-a">10</span></div>
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">⛽ <span id="fuel-a">6</span></div>
+            </div>
+            <div class="text-[11px] font-bold text-sky-900 truncate">Last: <span id="last-a">Ready</span></div>
+          </div>
+
+          <!-- Team B (Red / Rival) -->
+          <div id="card-team-b" class="rounded-2xl border-[3px] border-[#16243b] bg-rose-100 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-cartoon font-bold text-sm sm:text-base text-rose-950 truncate">🔴 <span id="name-b">Iron Shark</span></span>
+              <span id="pos-b" class="font-code text-[11px] font-bold bg-white px-1.5 py-0.5 rounded-lg border-2 border-[#16243b]">G4</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1 text-center text-[11px] font-extrabold">
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">❤️ <span id="hp-b">70</span></div>
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">💥 <span id="dmg-b">25</span></div>
+              <div class="bg-white rounded-xl py-1 border-2 border-[#16243b]">⛽ <span id="fuel-b">8</span></div>
+            </div>
+            <div class="text-[11px] font-bold text-rose-900 truncate">Last: <span id="last-b">Ready</span></div>
+          </div>
         </div>
       </div>
 
-      <!-- Big Touch-Friendly 3D Plastic Action Buttons -->
-      <div class="grid grid-cols-3 gap-2.5">
-        <button id="act-move" class="btn-3d py-3 text-sm sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>🧭 Move</span>
-        </button>
-        <button id="act-shoot" class="btn-3d py-3 text-sm sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>💥 Shoot</span>
-        </button>
-        <button id="act-shield" class="btn-3d py-3 text-sm sm:text-base flex flex-col sm:flex-row items-center justify-center gap-1">
-          <span>🛡️ Shield</span>
-        </button>
-      </div>
-
-      <!-- Canvas + Side Panel -->
+      <!-- Canvas + Turn Control & Full Battle Log -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-8 card-3d p-3 space-y-2">
-          <p id="r3-instruction" class="text-center text-xs sm:text-sm font-extrabold text-sky-900 bg-sky-100 rounded-xl py-1.5 px-3 border-2 border-sky-300">
-            Tap a glowing tile to sail!
-          </p>
+        <!-- Left: 8x8 Projector Map -->
+        <div class="lg:col-span-7 card-3d p-3 space-y-2.5">
+          <!-- Step Indicator + 15s Move Timer -->
+          <div class="flex items-center justify-between gap-2 bg-sky-100 rounded-2xl py-2 px-3 border-2 border-sky-300">
+            <p id="r3-instruction" class="text-xs sm:text-sm font-extrabold text-sky-950">
+              Step 1: Win the Coding Race to unlock your 15s move!
+            </p>
+            <div id="r3-move-timer-pill" class="hidden pill-3d plastic-yellow px-3 py-1 font-code font-bold text-sm shrink-0">
+              ⏱️ <span id="r3-move-timer">15</span>s
+            </div>
+          </div>
 
-          <div id="canvas-wrap" class="w-full aspect-square max-w-[540px] mx-auto relative rounded-2xl overflow-hidden border-[3px] border-[#16243b] bg-sky-500">
+          <!-- 8x8 Ocean Grid Canvas -->
+          <div id="canvas-wrap" class="w-full aspect-square max-w-[490px] mx-auto relative rounded-2xl overflow-hidden border-[3px] border-[#16243b] bg-sky-500">
             <canvas id="battle-canvas"></canvas>
 
-            <!-- Game Over Modal Inside Map -->
+            <!-- Match Over Modal Inside Map -->
             <div id="r3-gameover" class="hidden absolute inset-0 bg-[#16243b]/85 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center z-20">
-              <div class="card-3d p-6 max-w-xs w-full space-y-3">
+              <div class="card-3d p-5 max-w-xs w-full space-y-3">
                 <div id="r3-go-icon" class="text-5xl">🏆</div>
                 <h3 id="r3-go-title" class="text-2xl font-bold text-[#16243b]">YOU WON!</h3>
                 <p id="r3-go-desc" class="text-xs font-bold text-slate-600"></p>
-                <div class="flex flex-col gap-2 pt-2">
-                  <button id="btn-replay-r3" class="btn-3d plastic-green w-full py-2.5 text-sm">⚔️ Play Again</button>
-                  <button id="btn-back-r2" class="btn-3d plastic-yellow w-full py-2.5 text-sm">🔧 Upgrade Ship</button>
+                <div class="flex flex-col gap-2 pt-1">
+                  <button id="btn-next-bracket" class="hidden btn-3d plastic-purple w-full py-2.5 text-sm">➡️ Next Knockout Round</button>
+                  <button id="btn-replay-r3" class="btn-3d plastic-green w-full py-2.5 text-sm">⚔️ Rematch</button>
+                  <button id="btn-back-r2" class="btn-3d plastic-yellow w-full py-2.5 text-sm">🔧 Upgrade at Stalls</button>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Ships & Last Moves -->
-        <div class="lg:col-span-4 space-y-3">
-          <div class="card-3d p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs font-extrabold uppercase text-slate-600">
-              <span>⚓ Ships</span>
-              <span id="r3-alive-count" class="text-emerald-700">5 Alive</span>
+        <!-- Right: Turn Controls + Full Battle Log -->
+        <div class="lg:col-span-5 space-y-3">
+          <!-- Step 1: Coding Race Box OR Host Winner Picker -->
+          <div id="r3-phase-code" class="card-3d p-4 space-y-3 bg-amber-50">
+            <div class="flex items-center justify-between">
+              <span class="pill-3d plastic-orange px-2.5 py-0.5 text-[11px] font-bold">Step 1 • Win Turn</span>
+              <span id="r3-phase-sub" class="text-[11px] font-extrabold text-amber-900">1st to solve moves!</span>
             </div>
-            <div id="r3-roster" class="space-y-2"></div>
-          </div>
 
-          <div class="card-3d p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold uppercase text-slate-600">📜 Full Battle Log</span>
-              <div class="flex items-center gap-1">
-                <button data-logf="all" class="log-filter-btn pill-3d px-2 py-0.5 text-[10px] font-extrabold plastic-blue">All</button>
-                <button data-logf="combat" class="log-filter-btn pill-3d px-2 py-0.5 text-[10px] font-extrabold plastic-white">Hits</button>
-                <button data-logf="you" class="log-filter-btn pill-3d px-2 py-0.5 text-[10px] font-extrabold plastic-white">You</button>
+            <!-- AI Mode Trigger -->
+            <div id="r3-ai-trigger" class="space-y-2">
+              <p class="text-xs font-bold text-slate-700">
+                Solve a quick Python/C output question faster than your rival to unlock the <b>15-second Move Timer</b>.
+              </p>
+              <button id="btn-start-race" class="btn-3d plastic-green w-full py-3 text-base">
+                ⚡ Start Turn Coding Race
+              </button>
+            </div>
+
+            <!-- Host Mode Trigger -->
+            <div id="r3-host-trigger" class="hidden space-y-2">
+              <p class="text-xs font-bold text-slate-700">
+                Show a question on stage, then click which team answered first to start their <b>15-second Move Timer</b>:
+              </p>
+              <button id="btn-show-stage-q" class="btn-3d plastic-white w-full py-2 text-xs">
+                📄 View Sample Stage Question
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-host-a" class="btn-3d plastic-blue py-2.5 text-xs">🔵 Team A Won</button>
+                <button id="btn-host-b" class="btn-3d plastic-red py-2.5 text-xs">🔴 Team B Won</button>
               </div>
             </div>
-            <div id="r3-log" class="space-y-2.5 max-h-72 overflow-y-auto pr-1 text-xs font-bold text-slate-700"></div>
+          </div>
+
+          <!-- Step 2: 15-Second Move Controls -->
+          <div id="r3-phase-move" class="hidden card-3d p-4 space-y-3 bg-emerald-50">
+            <div class="flex items-center justify-between">
+              <span id="r3-active-mover-pill" class="pill-3d plastic-blue px-2.5 py-0.5 text-[11px] font-bold">🔵 Team A's Move</span>
+              <span class="text-xs font-extrabold text-emerald-900">Pick within 15s!</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <button id="act-move" class="btn-3d py-2.5 text-xs sm:text-sm">🧭 Move</button>
+              <button id="act-shoot" class="btn-3d py-2.5 text-xs sm:text-sm">💥 Shoot</button>
+              <button id="act-repair" class="btn-3d py-2.5 text-xs sm:text-sm">🔧 Repair</button>
+            </div>
+            <p id="r3-move-hint" class="text-[11px] font-bold text-slate-700 text-center">
+              Tap a glowing green tile on the grid to sail!
+            </p>
+          </div>
+
+          <!-- Full Turn-by-Turn Battle Log -->
+          <div class="card-3d p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-slate-700">📜 Full Battle Log</span>
+              <div class="flex items-center gap-1">
+                <button id="log-filter-all" class="btn-3d px-2 py-0.5 text-[10px]">All</button>
+                <button id="log-filter-hits" class="btn-3d px-2 py-0.5 text-[10px]">Hits</button>
+                <button id="log-filter-you" class="btn-3d px-2 py-0.5 text-[10px]">Team A</button>
+              </div>
+            </div>
+            <div id="r3-log" class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs font-bold"></div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- TINY CREDIT FOOTER -->
+    <footer class="mt-6 text-center text-[11px] font-extrabold text-slate-600/90">
+      IRON TIDE • Updated 3-Round Event Demo for <span class="text-[#16243b]">LEAD Society</span> • by <span class="text-[#16243b]">Riddhiman</span>
+    </footer>
+
   </main>
 
-  <footer class="max-w-4xl mx-auto px-3 pt-4 text-center">
-    <p class="text-[11px] font-extrabold text-slate-600/80">For LEAD Society • by Riddhiman</p>
-  </footer>
-
-  <!-- ==================== CHUNKY CARTOON QUESTION MODAL ==================== -->
-  <div id="q-modal" class="hidden fixed inset-0 z-50 bg-[#16243b]/70 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="card-3d max-w-md w-full p-5 space-y-4">
+  <!-- ==================== MODAL 1: ROUND 1 CHEST PUZZLE ==================== -->
+  <div id="modal-r1" class="hidden fixed inset-0 z-50 bg-[#16243b]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d w-full max-w-md p-5 space-y-4">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <span id="qm-badge" class="pill-3d plastic-yellow px-2.5 py-0.5 text-[11px] font-extrabold inline-block mb-1">Challenge</span>
-          <h3 id="qm-title" class="text-xl font-bold text-[#16243b]">Solve to Unlock</h3>
+          <span id="m1-tier" class="pill-3d px-2.5 py-0.5 text-[11px] font-extrabold"></span>
+          <h3 id="m1-title" class="text-xl font-bold mt-1">Chest</h3>
         </div>
-        <button id="qm-close" class="btn-3d plastic-white w-9 h-9 flex items-center justify-center text-sm shrink-0">✕</button>
+        <button id="m1-close" class="btn-3d plastic-white w-9 h-9 text-sm flex items-center justify-center">✕</button>
       </div>
 
-      <p id="qm-prompt" class="text-sm font-bold text-slate-700 leading-snug"></p>
+      <div id="m1-question" class="bg-sky-50 border-2 border-[#16243b] rounded-2xl p-3.5 text-sm font-extrabold leading-relaxed"></div>
 
-      <pre id="qm-code" class="hidden bg-[#16243b] text-sky-200 rounded-2xl p-3.5 text-xs sm:text-sm font-code overflow-x-auto border-[3px] border-[#16243b]"></pre>
+      <div id="m1-options" class="grid grid-cols-1 gap-2"></div>
 
-      <div id="qm-hint-box" class="hidden bg-amber-100 border-2 border-amber-400 rounded-2xl p-2.5 text-xs font-bold text-amber-950"></div>
+      <div id="m1-feedback" class="hidden rounded-2xl p-3 text-xs font-extrabold border-2"></div>
 
-      <div class="flex gap-2">
-        <input id="qm-input" type="text" autocomplete="off" placeholder="Type answer..." class="flex-1 bg-slate-100 border-[3px] border-[#16243b] rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-[#16243b] focus:bg-white focus:outline-none" />
-        <button id="qm-submit" class="btn-3d plastic-green px-5 py-2.5 text-sm shrink-0">Go!</button>
-      </div>
-
-      <div class="flex items-center justify-between text-xs font-bold">
-        <span id="qm-tries" class="text-slate-500"></span>
-        <button id="qm-hint-btn" class="text-sky-700 hover:text-sky-900 underline">💡 Hint</button>
+      <div class="flex items-center justify-between text-xs font-extrabold text-slate-600">
+        <span>Tries left: <span id="m1-tries" class="text-[#16243b]">2</span>/2</span>
+        <span>Reward: <span id="m1-reward" class="text-amber-700"></span></span>
       </div>
     </div>
   </div>
 
-<script>
-// ==================== SOUND FX (Web Audio API) ====================
-const SoundFX = (() => {
-  let ctx = null;
-  let muted = false;
-  function init() {
-    if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
-    }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
-  }
-  function play(type) {
-    if (muted) return;
-    try {
-      init();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      if (type === 'pop') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(520, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        osc.start(now); osc.stop(now + 0.08);
-      } else if (type === 'coin') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.setValueAtTime(1320, now + 0.08);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.start(now); osc.stop(now + 0.24);
-      } else if (type === 'error') {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(210, now);
-        osc.frequency.linearRampToValueAtTime(125, now + 0.18);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-        osc.start(now); osc.stop(now + 0.2);
-      } else if (type === 'cannon') {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(160, now);
-        osc.frequency.exponentialRampToValueAtTime(38, now + 0.3);
-        gain.gain.setValueAtTime(0.26, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
-        osc.start(now); osc.stop(now + 0.34);
-      } else if (type === 'move') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(360, now);
-        osc.frequency.exponentialRampToValueAtTime(580, now + 0.12);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-        osc.start(now); osc.stop(now + 0.14);
-      } else if (type === 'shield') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(480, now);
-        osc.frequency.exponentialRampToValueAtTime(720, now + 0.2);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.start(now); osc.stop(now + 0.22);
-      } else if (type === 'win') {
-        [523, 659, 784, 1046].forEach((freq, idx) => {
-          const o = ctx.createOscillator();
-          const g = ctx.createGain();
-          o.connect(g); g.connect(ctx.destination);
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(freq, now + idx * 0.09);
-          g.gain.setValueAtTime(0.15, now + idx * 0.09);
-          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.28);
-          o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.28);
-        });
-      }
-    } catch (e) {}
-  }
-  return {
-    play,
-    toggle() { muted = !muted; return !muted; }
-  };
-})();
-
-// ==================== GAME DATA ====================
-const CHESTS = [
-  { id: 'c1', tier: 'Easy', label: 'Bronze #1', gold: 20, theme: 'plastic-green', bg: 'bg-emerald-50',
-    prompt: 'A ship radar picks up signals every minute: 3, 7, 15, 31, 63, ?. What is the next number?',
-    answer: ['127'], hint: 'Multiply each number by 2 and add 1 (63 × 2 + 1).' },
-  { id: 'c2', tier: 'Easy', label: 'Bronze #2', gold: 20, theme: 'plastic-green', bg: 'bg-emerald-50',
-    prompt: 'A crew has 4 lifeboats. Each boat holds 6 people, but 1 seat in every boat holds fuel. How many pirates fit in total?',
-    answer: ['20'], hint: '5 pirates per boat × 4 boats.' },
-  { id: 'c3', tier: 'Medium', label: 'Silver #1', gold: 50, theme: 'plastic-blue', bg: 'bg-sky-50',
-    prompt: 'Your boat goes 20 km/h in still water. You go 30 km WITH a 10 km/h current, then come back 30 km AGAINST it. Total hours?',
-    answer: ['4', '4 hours', '4 hrs'], hint: 'Going = 30 km/h (1 hr). Back = 10 km/h (3 hrs).' },
-  { id: 'c4', tier: 'Medium', label: 'Silver #2', gold: 50, theme: 'plastic-blue', bg: 'bg-sky-50',
-    prompt: 'One lighthouse flashes every 4 sec, another every 6 sec. Both flash together now. After how many seconds will they flash together again?',
-    answer: ['12', '12 seconds', '12s'], hint: 'LCM of 4 and 6.' },
-  { id: 'c5', tier: 'Hard', label: 'Gold #1', gold: 100, theme: 'plastic-yellow', bg: 'bg-amber-50',
-    prompt: 'Three boxes (Fuel, Ammo, Gold) ALL have WRONG labels. Box 1 says "Fuel", Box 2 says "Ammo", Box 3 says "Gold". Box 1 actually has "Ammo". What is in Box 2?',
-    answer: ['gold'], hint: 'Box 3 cannot have Gold, so Box 3 has Fuel -> Box 2 has Gold.' },
-  { id: 'c6', tier: 'Hard', label: 'Gold #2', gold: 100, theme: 'plastic-yellow', bg: 'bg-amber-50',
-    prompt: 'Decode this shifted radio word (every letter shifted +2 forward): "U J K R". What 4-letter word is it?',
-    answer: ['ship'], hint: 'Shift each letter back by 2: U->S, J->H, K->I, R->P.' },
-  { id: 'c7', tier: 'Extreme', label: 'Black #1', gold: 200, theme: 'plastic-red', bg: 'bg-rose-50',
-    prompt: 'A 3-digit PIN has different digits summing to 15. The first digit is half the third. Reversing the PIN makes it 396 bigger. What is the PIN?',
-    answer: ['438'], hint: 'First is 4, third is 8, middle makes sum 15.' },
-  { id: 'c8', tier: 'Extreme', label: 'Black #2', gold: 200, theme: 'plastic-red', bg: 'bg-rose-50',
-    prompt: 'A boat leaks 60L/min while its pump removes 45L/min. It sinks at 300L. Starting empty, how many minutes until it sinks?',
-    answer: ['20', '20 minutes', '20 mins'], hint: 'Net water = 15L/min. 300 / 15 = 20.' }
-];
-
-const PARTS = [
-  { id: 'h1', slot: 'hull', tier: 1, icon: '🛡️', name: 'Steel Hull', weight: 20, price: 60, scrap: 30, hp: 30, desc: '+30 HP' },
-  { id: 'h2', slot: 'hull', tier: 2, icon: '🛡️', name: 'Armor Hull', weight: 35, price: 120, scrap: 60, hp: 60, desc: '+60 HP' },
-  { id: 'h3', slot: 'hull', tier: 3, icon: '🛡️', name: 'Titanium Hull', weight: 50, price: 220, scrap: 110, hp: 100, desc: '+100 HP' },
-  { id: 'c1', slot: 'cannon', tier: 1, icon: '💥', name: 'Basic Cannon', weight: 15, price: 60, scrap: 30, dmg: 15, range: 2, desc: '+15 DMG • R2' },
-  { id: 'c2', slot: 'cannon', tier: 2, icon: '💥', name: 'Heavy Cannon', weight: 30, price: 130, scrap: 65, dmg: 30, range: 3, desc: '+30 DMG • R3' },
-  { id: 'c3', slot: 'cannon', tier: 3, icon: '💥', name: 'Mega Cannon', weight: 45, price: 230, scrap: 115, dmg: 50, range: 3, desc: '+50 DMG • R3' },
-  { id: 'm1', slot: 'motor', tier: 1, icon: '⚡', name: 'Basic Motor', weight: 15, price: 50, scrap: 25, move: 2, fuel: 4, desc: 'Move 2 • +4⛽' },
-  { id: 'm2', slot: 'motor', tier: 2, icon: '⚡', name: 'Fast Motor', weight: 25, price: 110, scrap: 55, move: 3, fuel: 6, desc: 'Move 3 • +6⛽' },
-  { id: 'm3', slot: 'motor', tier: 3, icon: '⚡', name: 'Super Motor', weight: 35, price: 200, scrap: 100, move: 4, fuel: 9, desc: 'Move 4 • +9⛽' },
-  { id: 'f1', slot: 'tank', tier: 1, icon: '⛽', name: 'Fuel Tank', weight: 5, price: 30, scrap: null, fuel: 3, desc: '+3 Fuel (Max 3)' }
-];
-
-const SCRAP_QUESTIONS = {
-  low: [
-    { title: 'Easy Fix (Low Gold)', prompt: 'How many total "*" stars are printed?', code: 'for i in range(1, 5):\n    print("*" * i)', answer: ['10'], hint: '1 + 2 + 3 + 4 = 10.' },
-    { title: 'Easy Fix (Low Gold)', prompt: 'How many times does "BOOM" print?', code: 'for i in range(0, 6, 2):\n    print("BOOM")', answer: ['3'], hint: 'i = 0, 2, 4 -> 3 times.' }
-  ],
-  mid: [
-    { title: 'Medium Fix (Mid Gold)', prompt: 'What exact number does this C code print?', code: 'int sum = 0;\nfor (int i = 1; i <= 5; i++) {\n    if (i % 2 == 0) continue;\n    sum += i;\n}\nprintf("%d", sum);', answer: ['9'], hint: 'Skips 2 and 4 -> 1 + 3 + 5 = 9.' },
-    { title: 'Medium Fix (Mid Gold)', prompt: 'What does this Python code print?', code: 'arr = [4, 7, 2, 9]\nprint(arr[1] + arr[-1])', answer: ['16'], hint: '7 + 9 = 16.' }
-  ],
-  high: [
-    { title: 'Harder Fix (High Gold)', prompt: 'What exact number does this C bitwise code print?', code: 'int x = 5;\nint y = (x << 2) ^ 3;\nprintf("%d", y);', answer: ['23'], hint: '5<<2 is 20 (10100). 20 XOR 3 (00011) = 23.' },
-    { title: 'Harder Fix (High Gold)', prompt: 'What exact number does this C bitwise code print?', code: 'int a = 12;\nint b = (a >> 1) & 5;\nprintf("%d", b);', answer: ['4'], hint: '12>>1 is 6 (110). 6 AND 5 (101) = 4.' }
-  ]
-};
-
-const R3_QUESTIONS = [
-  { prompt: 'Enter the output to make your move work:', code: 'dist = 12\nwind = 3\npower = (dist // wind) ** 2 + (dist % 5)\nprint(power)', answer: ['18'], hint: '4^2 + 2 = 18.' },
-  { prompt: 'What is the value of steps after the loop?', code: 'int fuel = 10, steps = 0;\nwhile (fuel > 0) {\n    fuel -= 3;\n    steps++;\n}', answer: ['4'], hint: '10 -> 7 -> 4 -> 1 -> -2 (4 times).' },
-  { prompt: 'What word gets printed?', code: 'hull = 45\nstorm = True\nif hull < 50 and storm:\n    print("BRACE")\nelse:\n    print("SAIL")', answer: ['brace'], hint: 'Both are True -> BRACE.' },
-  { prompt: 'What number gets printed?', code: 'x = 2\nfor i in range(3):\n    x = x * 2 + 1\nprint(x)', answer: ['23'], hint: '2 -> 5 -> 11 -> 23.' },
-  { prompt: 'What exact number does this C code print?', code: 'int a = 3, b = 4;\nprintf("%d", a * b + b / 2);', answer: ['14'], hint: '12 + 2 = 14.' },
-  { prompt: 'What does this Python code print?', code: 'nums = [2, 5, 8, 1]\nprint(max(nums) - min(nums))', answer: ['7'], hint: '8 - 1 = 7.' }
-];
-
-const RIVAL_TICKER = [
-  'Kraken bought Armor Hull from New Shop!',
-  'Viper fixed Fast Motor in the Scrapyard!',
-  'Reaper bought Mega Cannon — watch out!',
-  'Ghost stacked 2 Extra Fuel Tanks!'
-];
-
-// ==================== STATE ====================
-const state = {
-  stage: 'r1',
-  gold: 0,
-  r1Unlocked: {},
-  r1Tries: {},
-  r1Seconds: 300,
-  r1TimerId: null,
-  market: 'new',
-  bracketOverride: null,
-  ship: { hull: null, cannon: null, motor: null, tanks: 0 },
-  scrapUsedIdx: { low: 0, mid: 0, high: 0 },
-  r3: {
-    initialized: false,
-    turn: 1,
-    maxTurns: 12,
-    stormRing: 0,
-    selectedAction: 'move',
-    ships: [],
-    rocks: [],
-    crates: [],
-    projectiles: [],
-    explosions: [],
-    trails: [],
-    floatTexts: [],
-    turnLogs: [],
-    logFilter: 'all',
-    gameOver: false,
-    qIdx: 0,
-    animId: null
-  }
-};
-
-function getShipStats() {
-  const hull = PARTS.find(p => p.id === state.ship.hull);
-  const cannon = PARTS.find(p => p.id === state.ship.cannon);
-  const motor = PARTS.find(p => p.id === state.ship.motor);
-  const weight = (hull ? hull.weight : 0) + (cannon ? cannon.weight : 0) + (motor ? motor.weight : 0) + state.ship.tanks * 5;
-  const maxHp = 40 + (hull ? hull.hp : 0);
-  const dmg = 10 + (cannon ? cannon.dmg : 0);
-  const range = cannon ? cannon.range : 2;
-  const move = motor ? motor.move : 1;
-  const fuel = 6 + (motor ? motor.fuel : 0) + state.ship.tanks * 3;
-  return { weight, maxHp, dmg, range, move, fuel, hull, cannon, motor };
-}
-
-function getWealthBracket() {
-  if (state.bracketOverride) return state.bracketOverride;
-  if (state.gold < 120) return 'low';
-  if (state.gold < 260) return 'mid';
-  return 'high';
-}
-
-function toast(msg, type = 'info') {
-  const box = document.getElementById('toast-box');
-  const el = document.createElement('div');
-  const styles = {
-    info: 'plastic-blue',
-    success: 'plastic-green',
-    error: 'plastic-red',
-    warn: 'plastic-yellow'
-  };
-  el.className = `pill-3d ${styles[type] || 'plastic-blue'} px-4 py-2 text-xs sm:text-sm font-extrabold text-center shadow-lg transition-all duration-300`;
-  el.textContent = msg;
-  box.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 2500);
-}
-
-function updateNavGold() {
-  document.getElementById('nav-gold').textContent = state.gold;
-}
-
-// ==================== STAGE SWITCHING ====================
-function setStage(stage) {
-  state.stage = stage;
-  ['r1', 'r2', 'r3'].forEach(st => {
-    document.getElementById(`view-${st}`).classList.toggle('hidden', st !== stage);
-    const btn = document.getElementById(`tab-${st}`);
-    btn.className = `btn-3d px-3 py-1.5 text-xs sm:text-sm ${st === stage ? 'plastic-blue' : 'plastic-white'}`;
-  });
-
-  if (stage === 'r2') {
-    if (state.gold === 0 && Object.keys(state.r1Unlocked).length === 0) {
-      state.gold = 220;
-      toast('Gave you 220 Demo Gold to test the Shop!', 'warn');
-    }
-    renderRound2();
-  }
-  if (stage === 'r3') {
-    if (!state.r3.initialized) initBattle();
-    else resizeCanvas();
-  }
-  updateNavGold();
-}
-
-// ==================== MODAL ====================
-let activeModalCallback = null;
-let activeModalData = null;
-
-function openQuestionModal(data, onResult) {
-  activeModalData = data;
-  activeModalCallback = onResult;
-  document.getElementById('qm-badge').textContent = data.badge || 'Puzzle';
-  document.getElementById('qm-title').textContent = data.title || 'Solve!';
-  document.getElementById('qm-prompt').textContent = data.prompt;
-  const codeEl = document.getElementById('qm-code');
-  if (data.code) {
-    codeEl.textContent = data.code;
-    codeEl.classList.remove('hidden');
-  } else {
-    codeEl.classList.add('hidden');
-  }
-  const hintBox = document.getElementById('qm-hint-box');
-  hintBox.classList.add('hidden');
-  hintBox.textContent = '💡 ' + (data.hint || 'Think step by step!');
-  document.getElementById('qm-tries').textContent = data.triesText || '';
-  const inp = document.getElementById('qm-input');
-  inp.value = '';
-  document.getElementById('q-modal').classList.remove('hidden');
-  setTimeout(() => inp.focus(), 40);
-}
-
-function closeQuestionModal() {
-  document.getElementById('q-modal').classList.add('hidden');
-  activeModalCallback = null;
-  activeModalData = null;
-}
-
-document.getElementById('qm-close').addEventListener('click', () => { SoundFX.play('pop'); closeQuestionModal(); });
-document.getElementById('qm-hint-btn').addEventListener('click', () => {
-  SoundFX.play('pop');
-  document.getElementById('qm-hint-box').classList.remove('hidden');
-});
-function submitModalAnswer() {
-  if (!activeModalData || !activeModalCallback) return;
-  const val = document.getElementById('qm-input').value.trim().toLowerCase();
-  if (!val) return;
-  const ok = activeModalData.answer.some(a => a.toLowerCase() === val);
-  const cb = activeModalCallback;
-  closeQuestionModal();
-  cb(ok);
-}
-document.getElementById('qm-submit').addEventListener('click', submitModalAnswer);
-document.getElementById('qm-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitModalAnswer(); });
-
-// ==================== ROUND 1 ====================
-function renderRound1() {
-  const grid = document.getElementById('r1-chest-grid');
-  document.getElementById('r1-progress').textContent = `${Object.keys(state.r1Unlocked).length} / ${CHESTS.length}`;
-
-  grid.innerHTML = CHESTS.map(c => {
-    const done = !!state.r1Unlocked[c.id];
-    const tries = state.r1Tries[c.id] || 0;
-    const locked = !done && tries >= 2;
-    return `
-      <div class="card-3d p-3.5 flex flex-col justify-between gap-2.5 text-center ${c.bg} ${done ? 'opacity-80' : locked ? 'opacity-50' : ''}">
-        <div class="flex items-center justify-between">
-          <span class="pill-3d bg-white px-2 py-0.5 text-[10px] font-extrabold">${c.tier}</span>
-          <span class="font-cartoon font-bold text-sm text-amber-600">🪙 ${c.gold}</span>
+  <!-- ==================== MODAL 2: ROUND 2 HANDS-ON STALL TASK ==================== -->
+  <div id="modal-r2" class="hidden fixed inset-0 z-50 bg-[#16243b]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d w-full max-w-lg p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="m2-badge" class="pill-3d px-2.5 py-0.5 text-[11px] font-extrabold">Hands-On Task</span>
+          <h3 id="m2-title" class="text-xl font-bold mt-1">Unlock Part</h3>
         </div>
-        <div class="text-4xl py-1">${done ? '🔓' : locked ? '🔒' : '🧰'}</div>
-        <div class="font-cartoon font-bold text-base text-[#16243b] leading-none">${c.label}</div>
-        <button data-chest="${c.id}" ${done || locked ? 'disabled' : ''} class="open-chest-btn btn-3d w-full py-2 text-xs sm:text-sm ${done ? 'plastic-white' : c.theme}">
-          ${done ? '✓ Opened' : locked ? 'Locked' : 'Open!'}
-        </button>
+        <div class="flex items-center gap-2">
+          <span id="m2-timer-pill" class="pill-3d plastic-yellow px-2.5 py-1 font-code text-xs font-bold">02:00</span>
+          <button id="m2-close" class="btn-3d plastic-white w-9 h-9 text-sm flex items-center justify-center">✕</button>
+        </div>
       </div>
-    `;
-  }).join('');
 
-  grid.querySelectorAll('.open-chest-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      SoundFX.play('pop');
-      const chest = CHESTS.find(x => x.id === btn.dataset.chest);
-      if (!chest || state.r1Unlocked[chest.id]) return;
-      const tries = state.r1Tries[chest.id] || 0;
-      if (tries >= 2) return;
-      openQuestionModal({
-        badge: `${chest.tier} • 🪙 ${chest.gold}G`,
-        title: chest.label,
-        prompt: chest.prompt,
-        answer: chest.answer,
-        hint: chest.hint,
-        triesText: `Tries left: ${2 - tries}`
-      }, (ok) => {
-        if (ok) {
-          state.r1Unlocked[chest.id] = true;
-          state.gold += chest.gold;
-          SoundFX.play('coin');
-          toast(`+${chest.gold} Gold!`, 'success');
-        } else {
-          state.r1Tries[chest.id] = tries + 1;
-          SoundFX.play('error');
-          toast(`Oops! ${2 - (tries + 1)} try left`, 'error');
-        }
-        renderRound1();
-        updateNavGold();
-      });
+      <p id="m2-desc" class="text-xs sm:text-sm font-extrabold text-slate-700 bg-sky-50 border-2 border-sky-300 rounded-2xl p-3"></p>
+
+      <!-- Dynamic Interactive Area (Code Strips OR Switches OR Armor Cards) -->
+      <div id="m2-interactive" class="space-y-3"></div>
+
+      <div id="m2-feedback" class="hidden rounded-2xl p-3 text-xs font-extrabold border-2"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="m2-clear" class="btn-3d plastic-white px-4 py-2 text-xs">Clear</button>
+        <button id="m2-submit" class="btn-3d plastic-green px-5 py-2.5 text-sm">Check & Buy Part</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: ROUND 3 CODING RACE ==================== -->
+  <div id="modal-r3" class="hidden fixed inset-0 z-50 bg-[#16243b]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d w-full max-w-md p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span id="m3-badge" class="pill-3d plastic-orange px-2.5 py-0.5 text-[11px] font-bold">Turn Coding Race</span>
+          <h3 id="m3-title" class="text-xl font-bold mt-1">Beat Your Rival!</h3>
+        </div>
+        <button id="m3-close" class="btn-3d plastic-white w-9 h-9 text-sm flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Rival Progress Bar (only in AI mode) -->
+      <div id="m3-race-bar-wrap" class="space-y-1">
+        <div class="flex justify-between text-[11px] font-extrabold text-rose-700">
+          <span>🔴 Rival solving...</span>
+          <span id="m3-rival-pct">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full border-2 border-[#16243b] overflow-hidden">
+          <div id="m3-rival-bar" class="h-full bg-rose-500 transition-all duration-200" style="width:0%"></div>
+        </div>
+      </div>
+
+      <pre id="m3-code" class="bg-[#16243b] text-sky-200 font-code text-xs sm:text-sm p-3.5 rounded-2xl border-2 border-[#16243b] overflow-x-auto whitespace-pre-wrap"></pre>
+      <p id="m3-q" class="text-sm font-extrabold text-[#16243b]"></p>
+
+      <div id="m3-options" class="grid grid-cols-2 gap-2.5"></div>
+      <div id="m3-feedback" class="hidden rounded-2xl p-3 text-xs font-extrabold border-2"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== WEB AUDIO SFX ==================== */
+  let soundOn = true;
+  let audioCtx = null;
+
+  function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+      gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + delay);
+      osc.stop(audioCtx.currentTime + delay + dur);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    tap: () => playTone(520, 0.06, 'triangle', 0.07),
+    win: () => { playTone(523, 0.1, 'triangle', 0.09, 0); playTone(659, 0.1, 'triangle', 0.09, 0.09); playTone(784, 0.18, 'triangle', 0.1, 0.18); },
+    err: () => { playTone(210, 0.14, 'sawtooth', 0.07, 0); playTone(165, 0.18, 'sawtooth', 0.07, 0.11); },
+    boom: () => { playTone(140, 0.22, 'sawtooth', 0.1, 0); playTone(80, 0.28, 'square', 0.08, 0.08); },
+    heal: () => { playTone(440, 0.1, 'sine', 0.08, 0); playTone(660, 0.16, 'sine', 0.08, 0.09); }
+  };
+
+  function toast(msg, tone = 'blue') {
+    const box = document.getElementById('toast-box');
+    const el = document.createElement('div');
+    const colors = {
+      blue: 'plastic-blue',
+      green: 'plastic-green',
+      yellow: 'plastic-yellow',
+      red: 'plastic-red',
+      purple: 'plastic-purple'
+    };
+    el.className = `pill-3d ${colors[tone] || 'plastic-blue'} px-4 py-2 text-xs sm:text-sm font-extrabold text-center shadow-lg`;
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  /* ==================== GLOBAL STATE ==================== */
+  const state = {
+    tab: 'r1',
+    gold: 0,
+    r1Timer: 20 * 60,
+    r2Timer: 20 * 60,
+    r1Opened: {},
+    r1Tries: {},
+    r2Stall: 'cannon',
+    ship: {
+      hull: null,
+      cannon: null,
+      engine: null
+    },
+    r3Mode: 'ai', // 'ai' | 'host'
+    bracketIdx: 0, // 0 = Quarterfinal, 1 = Semifinal, 2 = Grand Final
+    logFilter: 'all'
+  };
+
+  /* ==================== ROUND 1 DATA (SYNCED WITH DOC) ==================== */
+  const R1_CHESTS = [
+    {
+      id: 'c1', tier: 'Easy', color: 'plastic-orange', reward: 20, icon: '📡',
+      title: 'Radar Pattern',
+      q: 'Your ship radar pings every minute: 4, 9, 19, 39, 79, ? — What is the next number?',
+      options: ['149', '158', '159', '161'],
+      ans: '159',
+      explain: 'Multiply by 2 and add 1 each time: (79 × 2) + 1 = 159.'
+    },
+    {
+      id: 'c2', tier: 'Easy', color: 'plastic-orange', reward: 20, icon: '🧭',
+      title: 'Compass Turn',
+      q: 'Your boat faces North. You turn 90° Right, then 180° around, then 90° Left. Which way do you face?',
+      options: ['North', 'South', 'East', 'West'],
+      ans: 'South',
+      explain: 'North → East (90° R) → West (180°) → South (90° L).'
+    },
+    {
+      id: 'c3', tier: 'Medium', color: 'plastic-blue', reward: 50, icon: '🚤',
+      title: 'Sea Current',
+      q: 'Your boat goes 20 km/h in calm water. You sail 30 km WITH a 10 km/h current and 30 km back AGAINST it. Total hours?',
+      options: ['3 hours', '3.5 hours', '4 hours', '4.5 hours'],
+      ans: '4 hours',
+      explain: 'Going = 30 km/h (1 hr). Back = 10 km/h (3 hrs). Total = 4 hours.'
+    },
+    {
+      id: 'c4', tier: 'Medium', color: 'plastic-blue', reward: 50, icon: '⛽',
+      title: 'Fuel Barrels',
+      q: 'A ship uses 3 liters of fuel every 2 minutes. How many minutes will a 24-liter tank last?',
+      options: ['12 mins', '14 mins', '16 mins', '18 mins'],
+      ans: '16 mins',
+      explain: '24 ÷ 3 = 8 pairs of minutes → 8 × 2 = 16 minutes.'
+    },
+    {
+      id: 'c5', tier: 'Hard', color: 'plastic-yellow', reward: 100, icon: '📦',
+      title: '3 Cargo Boxes',
+      q: 'Boxes are labeled "Fuel", "Ammo", "Gold" — ALL labels are WRONG! You open "Fuel" and find Ammo. What is in the "Gold" box?',
+      options: ['Gold', 'Fuel', 'Ammo', 'Empty'],
+      ans: 'Fuel',
+      explain: '"Gold" box cannot have Gold, and Ammo is already found — so "Gold" box must hold Fuel!'
+    },
+    {
+      id: 'c6', tier: 'Hard', color: 'plastic-yellow', reward: 100, icon: '🔦',
+      title: 'Signal Lights',
+      q: 'Two lighthouse beacons flash together at 9:00. One flashes every 6 sec, the other every 8 sec. When do they flash together next?',
+      options: ['14 seconds', '24 seconds', '32 seconds', '48 seconds'],
+      ans: '24 seconds',
+      explain: 'LCM of 6 and 8 is 24 seconds.'
+    },
+    {
+      id: 'c7', tier: 'Extreme', color: 'plastic-purple', reward: 200, icon: '🔐',
+      title: 'Vault PIN',
+      q: '3-digit PIN: (1) Digits add to 15. (2) 1st digit is half of 3rd. (3) Reversing the PIN adds 396. What is the PIN?',
+      options: ['276', '366', '438', '456'],
+      ans: '438',
+      explain: '834 − 438 = 396, 4 is half of 8, and 4 + 3 + 8 = 15.'
+    },
+    {
+      id: 'c8', tier: 'Extreme', color: 'plastic-purple', reward: 200, icon: '💎',
+      title: 'Pirate Split',
+      q: '3 pirates split coins. A takes half + 1. B takes half of what is left + 1. C gets the last 2 coins. Total coins at start?',
+      options: ['10', '14', '16', '18'],
+      ans: '14',
+      explain: 'Work backwards: before B = (2+1)×2 = 6; before A = (6+1)×2 = 14.'
+    }
+  ];
+
+  /* ==================== ROUND 2 DATA (3 HANDS-ON STALLS) ==================== */
+  const R2_PARTS = {
+    cannon: [
+      { id: 'c_basic', name: 'Basic Cannon', price: 60, statText: '+15 DMG • Range 2', dmg: 15, range: 2, tierIdx: 0 },
+      { id: 'c_heavy', name: 'Heavy Cannon', price: 130, statText: '+30 DMG • Range 3', dmg: 30, range: 3, tierIdx: 1 },
+      { id: 'c_mega',  name: 'Mega Cannon',  price: 230, statText: '+50 DMG • Range 3', dmg: 50, range: 3, tierIdx: 2 }
+    ],
+    engine: [
+      { id: 'e_basic', name: 'Basic Motor', price: 50, statText: 'Move 2 • +4 Fuel', fuel: 4, move: 2, tierIdx: 0 },
+      { id: 'e_fast',  name: 'Fast Motor',  price: 110, statText: 'Move 3 • +6 Fuel', fuel: 6, move: 3, tierIdx: 1 },
+      { id: 'e_super', name: 'Super Motor', price: 200, statText: 'Move 4 • +9 Fuel', fuel: 9, move: 4, tierIdx: 2 }
+    ],
+    hull: [
+      { id: 'h_basic', name: 'Basic Steel Hull',    price: 60,  statText: '+30 HP',  hp: 30,  tierIdx: 0 },
+      { id: 'h_heavy', name: 'Heavy Armor Hull',    price: 120, statText: '+60 HP',  hp: 60,  tierIdx: 1 },
+      { id: 'h_super', name: 'Super Titanium Hull', price: 220, statText: '+100 HP', hp: 100, tierIdx: 2 }
+    ]
+  };
+
+  /* Hands-On Tasks for Each Stall */
+  const CODE_STRIP_TASKS = [
+    {
+      desc: 'Tap the 5 shuffled paper strips in order so the cannon fires 3 times and prints 15:',
+      strips: [
+        { id: 'A', text: '    damage = damage + 5' },
+        { id: 'B', text: 'print(damage)' },
+        { id: 'C', text: 'damage = 0' },
+        { id: 'D', text: 'for i in range(3):' },
+        { id: 'E', text: '# Fire 3 shots' }
+      ],
+      order: ['E', 'C', 'D', 'A', 'B']
+    },
+    {
+      desc: 'Tap the 4 shuffled strips in order so the ship prints "FIRE!" when ammo is ready:',
+      strips: [
+        { id: 'A', text: '    print("FIRE!")' },
+        { id: 'B', text: 'if ammo >= 1:' },
+        { id: 'C', text: 'ammo = 3' },
+        { id: 'D', text: '# Check cannon' }
+      ],
+      order: ['D', 'C', 'B', 'A']
+    },
+    {
+      desc: 'Tap the 5 shuffled strips in order to double cannon power twice (prints 40):',
+      strips: [
+        { id: 'A', text: 'print(power)' },
+        { id: 'B', text: 'power = 10' },
+        { id: 'C', text: '    power = power * 2' },
+        { id: 'D', text: 'for i in range(2):' },
+        { id: 'E', text: '# Boost Mega Cannon' }
+      ],
+      order: ['E', 'B', 'D', 'C', 'A']
+    }
+  ];
+
+  const SWITCH_TASKS = [
+    {
+      desc: 'Tap switches A–E in the exact start order: (1) A is right before B. (2) E is last. (3) D is first. (4) C is NOT next to D.',
+      switches: ['A', 'B', 'C', 'D', 'E'],
+      order: ['D', 'A', 'B', 'C', 'E']
+    },
+    {
+      desc: 'Tap switches A–D in order: (1) B is first. (2) D is right after A. (3) C is last.',
+      switches: ['A', 'B', 'C', 'D'],
+      order: ['B', 'A', 'D', 'C']
+    },
+    {
+      desc: 'Tap switches A–E in order: (1) C is first. (2) A is last. (3) E is right before B. (4) D is right after C.',
+      switches: ['A', 'B', 'C', 'D', 'E'],
+      order: ['C', 'D', 'E', 'B', 'A']
+    }
+  ];
+
+  const ARMOR_CARD_TASKS = [
+    { desc: '60-Second Armor Match! Tap exactly 3 steel cards that add up to 75:', cards: [13, 19, 26, 30, 38, 41], count: 3, target: 75 },
+    { desc: '60-Second Armor Match! Tap exactly 3 steel cards that add up to 90:', cards: [15, 22, 28, 35, 40, 47], count: 3, target: 90 },
+    { desc: '60-Second Armor Match! Tap exactly 3 steel cards that add up to 100:', cards: [18, 25, 31, 34, 41, 49], count: 3, target: 100 }
+  ];
+
+  /* ==================== ROUND 3 DATA (OFFLINE 1v1 KNOCKOUTS) ==================== */
+  const R3_BRACKET = [
+    { stage: 'Quarterfinal (Top 8)', rivalName: 'Iron Shark',   hp: 65,  dmg: 20, fuel: 8,  move: 2, range: 2, solveMs: 14000 },
+    { stage: 'Semifinal (Top 4)',    rivalName: 'Storm Viper',  hp: 95,  dmg: 35, fuel: 10, move: 3, range: 3, solveMs: 12000 },
+    { stage: 'GRAND FINAL (Top 2)',  rivalName: 'Kraken Prime', hp: 130, dmg: 50, fuel: 12, move: 3, range: 3, solveMs: 10500 }
+  ];
+
+  const R3_QUESTIONS = [
+    {
+      lang: 'Python',
+      code: 'fuel = 20\nhits = 0\nwhile fuel >= 6:\n    fuel = fuel - 6\n    hits = hits + 1\nprint(hits, fuel)',
+      q: 'What exact two numbers get printed?',
+      options: ['3 2', '3 6', '4 2', '2 8'],
+      ans: '3 2'
+    },
+    {
+      lang: 'C',
+      code: 'int hp = 50;\nfor (int i = 1; i <= 4; i++) {\n    if (i % 2 == 0) hp -= 10;\n    else hp += 5;\n}\nprintf("%d", hp);',
+      q: 'What is the final hp printed?',
+      options: ['35', '40', '45', '50'],
+      ans: '40'
+    },
+    {
+      lang: 'Python',
+      code: 'dist = 12\nwind = 3\npower = (dist // wind) ** 2 + (dist % 5)\nprint(power)',
+      q: 'What exact output fires your cannon?',
+      options: ['16', '18', '20', '22'],
+      ans: '18'
+    },
+    {
+      lang: 'C',
+      code: 'int fuel = 10, steps = 0;\nwhile (fuel > 0) {\n    fuel -= 3;\n    steps++;\n}\nprintf("%d", steps);',
+      q: 'What is the value of steps?',
+      options: ['3', '4', '5', '2'],
+      ans: '4'
+    },
+    {
+      lang: 'Python',
+      code: 'hull = 45\nstorm = True\nshield = False\nif hull < 50 and (storm or shield):\n    print("BRACE")\nelse:\n    print("SAIL")',
+      q: 'What gets printed?',
+      options: ['BRACE', 'SAIL', 'ERROR', 'NONE'],
+      ans: 'BRACE'
+    },
+    {
+      lang: 'Python',
+      code: 'shots = [10, 20, 30]\ntotal = 0\nfor s in shots:\n    if s > 15:\n        total += s\nprint(total)',
+      q: 'What number gets printed?',
+      options: ['30', '50', '60', '20'],
+      ans: '50'
+    }
+  ];
+
+  /* ==================== HELPERS ==================== */
+  function getShipStats() {
+    const hp = 40 + (state.ship.hull ? state.ship.hull.hp : 0);
+    const dmg = 10 + (state.ship.cannon ? state.ship.cannon.dmg : 0);
+    const range = state.ship.cannon ? state.ship.cannon.range : 1;
+    const fuel = 6 + (state.ship.engine ? state.ship.engine.fuel : 0);
+    const move = state.ship.engine ? state.ship.engine.move : 1;
+    return { hp, dmg, range, fuel, move };
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, sec);
+    const m = String(Math.floor(s / 60)).padStart(2, '0');
+    const r = String(s % 60).padStart(2, '0');
+    return `${m}:${r}`;
+  }
+
+  function updateGoldUI() {
+    document.getElementById('nav-gold').textContent = state.gold;
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    sfx.tap();
+    ['r1', 'r2', 'r3'].forEach(t => {
+      document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      const btn = document.getElementById(`tab-${t}`);
+      btn.className = `btn-3d px-3 py-1.5 text-xs sm:text-sm ${t === tab ? 'plastic-blue' : 'plastic-white'}`;
     });
-  });
-}
+    if (tab === 'r2') renderR2();
+    if (tab === 'r3') {
+      initBattleIfNeeded();
+      resizeCanvas();
+      drawBattle();
+    }
+  }
 
-function startR1Timer() {
-  if (state.r1TimerId) clearInterval(state.r1TimerId);
-  state.r1TimerId = setInterval(() => {
-    if (state.stage !== 'r1') return;
-    if (state.r1Seconds > 0) {
-      state.r1Seconds--;
-      const m = String(Math.floor(state.r1Seconds / 60)).padStart(2, '0');
-      const s = String(state.r1Seconds % 60).padStart(2, '0');
-      document.getElementById('r1-timer').textContent = `${m}:${s}`;
+  /* ==================== TIMERS (R1 & R2) ==================== */
+  setInterval(() => {
+    if (state.tab === 'r1' && state.r1Timer > 0) {
+      state.r1Timer--;
+      document.getElementById('r1-timer').textContent = fmtTime(state.r1Timer);
+    }
+    if (state.tab === 'r2' && state.r2Timer > 0) {
+      state.r2Timer--;
+      document.getElementById('r2-timer').textContent = fmtTime(state.r2Timer);
     }
   }, 1000);
-}
 
-// ==================== ROUND 2 ====================
-function renderShipSVG() {
-  const s = getShipStats();
-  const hT = s.hull ? s.hull.tier : 0;
-  const cT = s.cannon ? s.cannon.tier : 0;
-  const mT = s.motor ? s.motor.tier : 0;
+  /* ==================== ROUND 1 RENDER & LOGIC ==================== */
+  let activeChest = null;
 
-  const hullColors = ['#94a3b8', '#38bdf8', '#a855f7', '#facc15'];
-  const hullColor = hullColors[hT];
+  function renderR1() {
+    const grid = document.getElementById('r1-chest-grid');
+    const openedCount = Object.keys(state.r1Opened).length;
+    document.getElementById('r1-progress').textContent = `${openedCount} / ${R1_CHESTS.length}`;
+    grid.innerHTML = '';
 
-  let label = 'Starter Boat';
-  if (s.weight >= 50) {
-    if (hT === 3) label = '🛡️ Tank Boat';
-    else if (cT === 3) label = '💥 Mega Cannon Boat';
-    else if (mT === 3) label = '⚡ Speed Boat';
-    else label = '⚖️ Balanced Boat';
-  }
-  document.getElementById('ship-build-tag').textContent = label;
+    R1_CHESTS.forEach(c => {
+      const opened = !!state.r1Opened[c.id];
+      const triesLeft = state.r1Tries[c.id] ?? 2;
+      const lockedOut = !opened && triesLeft <= 0;
 
-  document.getElementById('ship-svg').innerHTML = `
-    <!-- Cartoon Waves -->
-    <path d="M12 104 Q42 94 72 104 T132 104 T192 104 T248 104" stroke="#ffffff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
-    <!-- Motor Boost -->
-    ${mT >= 1 ? `<rect x="24" y="68" width="${14 + mT * 4}" height="16" rx="6" fill="#fb923c" stroke="#16243b" stroke-width="3.5"/>` : ''}
-    ${mT >= 2 ? `<circle cx="14" cy="76" r="${5 + mT * 2}" fill="#fde047" stroke="#16243b" stroke-width="2.5"/>` : ''}
-    <!-- Chunky Cartoon Hull -->
-    <path d="M44 66 L216 66 L236 86 Q230 100 202 100 L60 100 Q40 100 38 82 Z" fill="${hullColor}" stroke="#16243b" stroke-width="4.5" stroke-linejoin="round"/>
-    <!-- Highlight stripe -->
-    <path d="M56 75 L208 75" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
-    <!-- Cabin -->
-    <rect x="82" y="38" width="58" height="28" rx="9" fill="#ffffff" stroke="#16243b" stroke-width="4"/>
-    <rect x="94" y="45" width="32" height="12" rx="5" fill="#38bdf8" stroke="#16243b" stroke-width="3"/>
-    <!-- Flag / Radar -->
-    <line x1="110" y1="38" x2="110" y2="16" stroke="#16243b" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="110" cy="14" r="6" fill="#f43f5e" stroke="#16243b" stroke-width="3"/>
-    <!-- Cannon -->
-    <rect x="154" y="${50 - cT * 3}" width="${24 + cT * 7}" height="${16 + cT * 2}" rx="6" fill="${cT === 3 ? '#f43f5e' : '#475569'}" stroke="#16243b" stroke-width="3.5"/>
-    <rect x="${174 + cT * 7}" y="${53 - cT * 3}" width="${16 + cT * 6}" height="${9 + cT}" rx="4" fill="#fb7185" stroke="#16243b" stroke-width="3"/>
-    <!-- Fuel Tanks -->
-    ${Array.from({ length: state.ship.tanks }).map((_, i) => `<rect x="${48 + i * 11}" y="52" width="9" height="14" rx="3" fill="#fb923c" stroke="#16243b" stroke-width="2.5"/>`).join('')}
-  `;
-}
-
-function renderRound2() {
-  const s = getShipStats();
-  const bracket = getWealthBracket();
-
-  document.getElementById('r2-weight-text').textContent = `${s.weight} / 100 T`;
-  const bar = document.getElementById('r2-weight-bar');
-  bar.style.width = `${Math.min(100, s.weight)}%`;
-  bar.className = `h-full transition-all duration-300 ${s.weight >= 90 ? 'bg-rose-500' : s.weight >= 70 ? 'bg-amber-400' : 'bg-sky-400'}`;
-
-  document.getElementById('r2-stat-hp').textContent = s.maxHp;
-  document.getElementById('r2-stat-dmg').textContent = s.dmg;
-  document.getElementById('r2-stat-fuel').textContent = `${s.fuel}⛽`;
-  renderShipSVG();
-
-  const isNew = state.market === 'new';
-  document.getElementById('mkt-new').className = `btn-3d px-4 py-2 text-xs sm:text-sm ${isNew ? 'plastic-blue' : 'plastic-white'}`;
-  document.getElementById('mkt-scrap').className = `btn-3d px-4 py-2 text-xs sm:text-sm ${!isNew ? 'plastic-green' : 'plastic-white'}`;
-  document.getElementById('r2-bracket-wrap').classList.toggle('hidden', isNew);
-
-  document.querySelectorAll('.bracket-btn').forEach(b => {
-    const active = b.dataset.bracket === bracket;
-    b.className = `bracket-btn btn-3d px-2.5 py-1 text-xs ${active ? 'plastic-yellow' : 'plastic-white'}`;
-  });
-
-  const grid = document.getElementById('r2-parts-grid');
-  const list = PARTS.filter(p => isNew || p.scrap !== null);
-
-  grid.innerHTML = list.map(p => {
-    const cost = isNew ? p.price : p.scrap;
-    const isEq = p.slot !== 'tank' && state.ship[p.slot] === p.id;
-    const curSlot = p.slot !== 'tank' ? PARTS.find(x => x.id === state.ship[p.slot]) : null;
-    const wAfter = s.weight - (curSlot ? curSlot.weight : 0) + p.weight;
-    const heavy = wAfter > 100;
-    const maxT = p.slot === 'tank' && state.ship.tanks >= 3;
-    const poor = state.gold < cost;
-    const disabled = isEq || heavy || maxT || poor;
-
-    let label = isNew ? `Buy • ${cost}G` : `Fix • ${cost}G`;
-    if (isEq) label = '✓ Equipped';
-    else if (maxT) label = 'Max 3/3';
-    else if (heavy) label = 'Over 100T!';
-    else if (poor) label = `Need ${cost}G`;
-
-    return `
-      <div class="card-3d p-3.5 flex items-center justify-between gap-3 ${isEq ? 'bg-emerald-50' : ''}">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-12 h-12 rounded-2xl bg-sky-100 border-[2.5px] border-[#16243b] flex items-center justify-center text-2xl shrink-0">
-            ${p.icon}
-          </div>
-          <div class="min-w-0">
-            <div class="font-cartoon font-bold text-base text-[#16243b] truncate">${p.name}</div>
-            <div class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
-              <span class="text-emerald-700">${p.desc}</span>
-              <span class="text-slate-400">•</span>
-              <span class="text-sky-700">⚖️ ${p.weight}T</span>
-            </div>
-          </div>
+      const card = document.createElement('button');
+      card.className = `btn-3d p-3.5 text-left flex flex-col justify-between min-h-[130px] ${
+        opened ? 'plastic-green' : lockedOut ? 'plastic-white opacity-60' : c.color
+      }`;
+      card.disabled = opened || lockedOut;
+      card.innerHTML = `
+        <div class="flex items-center justify-between w-full">
+          <span class="text-2xl">${opened ? '✅' : lockedOut ? '🔒' : c.icon}</span>
+          <span class="pill-3d bg-white text-[#16243b] px-2 py-0.5 text-[10px] font-extrabold">${c.tier}</span>
         </div>
-        <button data-part="${p.id}" ${disabled ? 'disabled' : ''} class="buy-part-btn btn-3d px-3.5 py-2 text-xs sm:text-sm shrink-0 ${isEq ? 'plastic-white' : isNew ? 'plastic-yellow' : 'plastic-green'}">
-          ${label}
-        </button>
-      </div>
-    `;
-  }).join('');
-
-  grid.querySelectorAll('.buy-part-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      SoundFX.play('pop');
-      const part = PARTS.find(x => x.id === btn.dataset.part);
-      if (!part) return;
-      if (state.market === 'new') {
-        buyPart(part, part.price);
-      } else {
-        const b = getWealthBracket();
-        const pool = SCRAP_QUESTIONS[b];
-        const q = pool[state.scrapUsedIdx[b] % pool.length];
-        state.scrapUsedIdx[b]++;
-        openQuestionModal({
-          badge: `Scrapyard 50% Off • ${part.scrap}G`,
-          title: q.title,
-          prompt: `Fix "${part.name}": ${q.prompt}`,
-          code: q.code,
-          answer: q.answer,
-          hint: q.hint,
-          triesText: 'Solve to repair at half price!'
-        }, (ok) => {
-          if (ok) {
-            buyPart(part, part.scrap);
-            toast(`Fixed ${part.name} for ${part.scrap}G!`, 'success');
-          } else {
-            SoundFX.play('error');
-            toast('Repair failed! Try again.', 'error');
-          }
-        });
-      }
-    });
-  });
-}
-
-function buyPart(part, cost) {
-  if (state.gold < cost) return;
-  state.gold -= cost;
-  if (part.slot === 'tank') state.ship.tanks++;
-  else state.ship[part.slot] = part.id;
-  SoundFX.play('coin');
-  state.r3.initialized = false;
-  renderRound2();
-  updateNavGold();
-}
-
-let tickerIdx = 0;
-setInterval(() => {
-  tickerIdx = (tickerIdx + 1) % RIVAL_TICKER.length;
-  const el = document.getElementById('r2-ticker-text');
-  if (el) el.textContent = RIVAL_TICKER[tickerIdx];
-}, 4000);
-
-// ==================== ROUND 3: CARTOON 12x12 SEA BATTLE ====================
-const GRID = 12;
-const canvas = document.getElementById('battle-canvas');
-const ctx = canvas.getContext('2d');
-let cellSize = 44;
-
-function initBattle() {
-  const s = getShipStats();
-  const r3 = state.r3;
-  r3.initialized = true;
-  r3.turn = 1;
-  r3.stormRing = 0;
-  r3.selectedAction = 'move';
-  r3.gameOver = false;
-  r3.projectiles = [];
-  r3.explosions = [];
-  r3.trails = [];
-  r3.floatTexts = [];
-  r3.turnLogs = [{ turn: 0, events: [{ actor: 'ARENA', color: '#0284c7', kind: 'info', isYou: true, text: 'Battle started! Pick Move, Shoot, or Shield to play Turn 1.' }] }];
-
-  r3.rocks = [
-    { x: 3, y: 3 }, { x: 4, y: 3 }, { x: 8, y: 3 },
-    { x: 5, y: 6 }, { x: 6, y: 5 },
-    { x: 3, y: 8 }, { x: 8, y: 8 }, { x: 7, y: 8 }
-  ];
-  r3.crates = [{ x: 6, y: 2 }, { x: 2, y: 6 }, { x: 9, y: 6 }];
-
-  r3.ships = [
-    { id: 'you', name: 'YOU', isPlayer: true, x: 1, y: 10, hp: s.maxHp, maxHp: s.maxHp, dmg: s.dmg, range: s.range, move: s.move, fuel: s.fuel, shield: false, alive: true, kills: 0, color: '#0284c7', lastMove: 'Ready' },
-    { id: 'ai1', name: 'Kraken', isPlayer: false, x: 10, y: 1, hp: 120, maxHp: 120, dmg: 35, range: 3, move: 2, fuel: 10, shield: false, alive: true, kills: 0, color: '#e11d48', lastMove: 'Ready' },
-    { id: 'ai2', name: 'Viper', isPlayer: false, x: 10, y: 10, hp: 75, maxHp: 75, dmg: 25, range: 2, move: 3, fuel: 12, shield: false, alive: true, kills: 0, color: '#ea580c', lastMove: 'Ready' },
-    { id: 'ai3', name: 'Reaper', isPlayer: false, x: 1, y: 1, hp: 65, maxHp: 65, dmg: 50, range: 3, move: 2, fuel: 10, shield: false, alive: true, kills: 0, color: '#9333ea', lastMove: 'Ready' },
-    { id: 'ai4', name: 'Ghost', isPlayer: false, x: 6, y: 9, hp: 95, maxHp: 95, dmg: 35, range: 3, move: 2, fuel: 11, shield: false, alive: true, kills: 0, color: '#ca8a04', lastMove: 'Ready' }
-  ];
-
-  document.getElementById('r3-gameover').classList.add('hidden');
-  renderBattleLog();
-  resizeCanvas();
-  renderR3UI();
-  startBattleLoop();
-}
-
-function renderBattleLog() {
-  const log = document.getElementById('r3-log');
-  const filter = state.r3.logFilter;
-  document.querySelectorAll('.log-filter-btn').forEach(b => {
-    const active = b.dataset.logf === filter;
-    b.className = `log-filter-btn pill-3d px-2 py-0.5 text-[10px] font-extrabold ${active ? 'plastic-blue' : 'plastic-white'}`;
-  });
-
-  const blocks = state.r3.turnLogs.map(tBlock => {
-    const filtered = tBlock.events.filter(ev => {
-      if (filter === 'all') return true;
-      if (filter === 'combat') return ev.kind === 'combat' || ev.kind === 'storm' || ev.kind === 'sink';
-      if (filter === 'you') return ev.isYou;
-      return true;
-    });
-    if (!filtered.length) return '';
-    const title = tBlock.turn === 0 ? 'START' : `TURN ${tBlock.turn}`;
-    const rows = filtered.map(ev => {
-      const bg = ev.kind === 'sink' ? 'bg-rose-100 border-rose-300 text-rose-950' :
-                 ev.kind === 'storm' ? 'bg-amber-100 border-amber-300 text-amber-950' :
-                 ev.kind === 'combat' ? 'bg-rose-50 border-rose-200 text-slate-800' :
-                 ev.isYou ? 'bg-sky-100 border-sky-300 text-sky-950' :
-                 'bg-slate-50 border-slate-200 text-slate-700';
-      return `
-        <div class="flex items-start gap-2 px-2.5 py-1.5 rounded-xl border ${bg}">
-          <span class="w-2.5 h-2.5 rounded-full border border-[#16243b] mt-1 shrink-0" style="background:${ev.color}"></span>
-          <div class="leading-snug"><span class="font-black">${ev.actor}:</span> ${ev.text}</div>
+        <div class="mt-2">
+          <div class="font-cartoon font-bold text-sm sm:text-base leading-tight">${c.title}</div>
+          <div class="text-xs font-extrabold opacity-90 mt-0.5">
+            ${opened ? 'Opened!' : lockedOut ? '0 tries left' : `🪙 +${c.reward} Gold`}
+          </div>
         </div>
       `;
-    }).join('');
-    return `
-      <div class="space-y-1">
-        <div class="text-[10px] font-black uppercase tracking-wider text-sky-800 bg-sky-200/70 inline-block px-2 py-0.5 rounded-full">${title}</div>
-        <div class="space-y-1">${rows}</div>
-      </div>
-    `;
-  }).filter(Boolean).join('');
-
-  log.innerHTML = blocks || '<div class="text-slate-400 text-center py-4">No matching moves yet.</div>';
-}
-
-function spawnFloatText(gx, gy, text, color) {
-  state.r3.floatTexts.push({ x: (gx + 0.5) * cellSize, y: (gy + 0.3) * cellSize, text, color, alpha: 1 });
-}
-
-function distGrid(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
-function isRock(x, y) { return state.r3.rocks.some(r => r.x === x && r.y === y); }
-function shipAt(x, y) { return state.r3.ships.find(sh => sh.alive && sh.x === x && sh.y === y); }
-function inStorm(x, y) {
-  const ring = state.r3.stormRing;
-  return x < ring || y < ring || x >= GRID - ring || y >= GRID - ring;
-}
-
-function renderR3UI() {
-  const r3 = state.r3;
-  const p = r3.ships[0];
-  document.getElementById('r3-turn').textContent = r3.turn;
-  const nextShrink = r3.turn <= 3 ? 4 : r3.turn <= 6 ? 7 : r3.turn <= 9 ? 10 : null;
-  document.getElementById('r3-storm-badge').textContent = nextShrink ? `🌪️ Storm: Turn ${nextShrink}` : '🌪️ Final Storm!';
-  document.getElementById('r3-my-hp').textContent = p.hp;
-  document.getElementById('r3-my-dmg').textContent = p.dmg;
-  document.getElementById('r3-my-fuel').textContent = p.fuel;
-  document.getElementById('r3-alive-count').textContent = `${r3.ships.filter(s => s.alive).length} Alive`;
-
-  const styles = { move: 'plastic-blue', shoot: 'plastic-red', shield: 'plastic-green' };
-  ['move', 'shoot', 'shield'].forEach(act => {
-    const btn = document.getElementById(`act-${act}`);
-    const noFuel = (act === 'move' || act === 'shoot') && p.fuel <= 0;
-    btn.disabled = r3.gameOver || !p.alive || noFuel;
-    btn.className = `btn-3d py-3 text-sm sm:text-base flex items-center justify-center gap-1 ${r3.selectedAction === act && !noFuel ? styles[act] : 'plastic-white'}`;
-  });
-
-  const instr = document.getElementById('r3-instruction');
-  if (r3.selectedAction === 'move') instr.textContent = `🧭 Tap any bright yellow-bordered water box (up to ${p.move} away)!`;
-  else if (r3.selectedAction === 'shoot') instr.textContent = `💥 Tap any enemy ship inside your red range (${p.range} tiles)!`;
-  else instr.textContent = `🛡️ Tap your blue ship (or Shield) to block 50% DMG & heal +15 HP!`;
-
-  document.getElementById('r3-roster').innerHTML = r3.ships.map(sh => {
-    const pct = Math.max(0, Math.round((sh.hp / sh.maxHp) * 100));
-    return `
-      <div class="p-2.5 rounded-2xl border-2 border-[#16243b] ${sh.isPlayer ? 'bg-sky-100' : 'bg-slate-50'} ${!sh.alive ? 'opacity-40 line-through' : ''}">
-        <div class="flex justify-between items-center text-xs font-extrabold mb-1">
-          <span class="flex items-center gap-1.5">
-            <span class="w-3 h-3 rounded-full border-2 border-[#16243b]" style="background:${sh.color}"></span>
-            ${sh.name}
-          </span>
-          <span class="text-[11px] font-extrabold">${sh.alive ? `❤️ ${sh.hp}/${sh.maxHp}` : '💀 SUNK'}</span>
-        </div>
-        <div class="w-full h-2 bg-slate-200 rounded-full border border-[#16243b] overflow-hidden mb-1.5">
-          <div class="h-full transition-all" style="width:${pct}%; background:${sh.color}"></div>
-        </div>
-        ${sh.alive ? `
-        <div class="flex items-center justify-between gap-1 text-[11px] font-extrabold">
-          <span class="bg-rose-100 text-rose-900 border border-[#16243b]/40 rounded-full px-2 py-0.5">💥 ${sh.dmg} DMG</span>
-          <span class="bg-amber-100 text-amber-900 border border-[#16243b]/40 rounded-full px-2 py-0.5">⛽ ${sh.fuel} Fuel</span>
-        </div>
-        <div class="mt-1 text-[10px] font-bold text-slate-600 truncate">Last: ${sh.lastMove}</div>` : `<div class="text-[10px] font-bold text-rose-700">Last: ${sh.lastMove}</div>`}
-      </div>
-    `;
-  }).join('');
-}
-
-function triggerPlayerAction(actionType, tx, ty) {
-  const r3 = state.r3;
-  const p = r3.ships[0];
-  if (r3.gameOver || !p.alive) return;
-  const q = R3_QUESTIONS[r3.qIdx % R3_QUESTIONS.length];
-  r3.qIdx++;
-
-  const label = actionType === 'move' ? 'Move Ship' : actionType === 'shoot' ? `Fire (${p.dmg} DMG)` : 'Shield & Heal';
-  openQuestionModal({
-    badge: `Turn ${r3.turn} • ${label}`,
-    title: 'Solve to Execute!',
-    prompt: q.prompt,
-    code: q.code,
-    answer: q.answer,
-    hint: q.hint,
-    triesText: 'Right = Works! Wrong = Fails!'
-  }, (ok) => resolveTurn(actionType, tx, ty, ok));
-}
-
-function resolveTurn(actionType, tx, ty, solved) {
-  const r3 = state.r3;
-  const p = r3.ships[0];
-  const turnNum = r3.turn;
-  const events = [];
-  r3.trails = []; // Show fresh move/shot trails for this turn
-  r3.ships.forEach(s => s.shield = false);
-
-  const pushEv = (actor, color, kind, isYou, text) => events.push({ actor, color, kind, isYou, text });
-
-  if (actionType === 'move' || actionType === 'shoot') p.fuel = Math.max(0, p.fuel - 1);
-
-  if (solved) {
-    if (actionType === 'move') {
-      const ox = p.x, oy = p.y;
-      p.x = tx; p.y = ty;
-      r3.trails.push({ type: 'move', x1: ox, y1: oy, x2: tx, y2: ty, color: p.color });
-      SoundFX.play('move');
-      p.lastMove = `Moved (${ox + 1},${oy + 1}) → (${tx + 1},${ty + 1})`;
-      pushEv('YOU', p.color, 'move', true, `🧭 Moved (${ox + 1},${oy + 1}) → (${tx + 1},${ty + 1})`);
-      const cIdx = r3.crates.findIndex(c => c.x === tx && c.y === ty);
-      if (cIdx !== -1) {
-        r3.crates.splice(cIdx, 1);
-        p.fuel += 3;
-        SoundFX.play('coin');
-        spawnFloatText(tx, ty, '+3⛽', '#fb923c');
-        toast('+3 Fuel Crate!', 'success');
-        pushEv('YOU', p.color, 'info', true, '⛽ Grabbed Fuel Crate (+3 Fuel)!');
-      }
-    } else if (actionType === 'shoot') {
-      const target = shipAt(tx, ty);
-      if (target && !target.isPlayer) {
-        r3.trails.push({ type: 'shoot', x1: p.x, y1: p.y, x2: target.x, y2: target.y, color: p.color });
-        spawnProjectile(p, target);
-        SoundFX.play('cannon');
-        target.hp -= p.dmg;
-        spawnFloatText(target.x, target.y, `-${p.dmg}`, '#e11d48');
-        p.lastMove = `Shot ${target.name} (-${p.dmg} HP)`;
-        pushEv('YOU', p.color, 'combat', true, `💥 Shot ${target.name} for -${p.dmg} HP!`);
-        if (target.hp <= 0) {
-          target.hp = 0; target.alive = false; p.kills++;
-          target.lastMove = 'Sunk by YOU';
-          spawnExplosion(target.x, target.y, '#facc15');
-          toast(`You sunk ${target.name}!`, 'success');
-          pushEv(target.name, target.color, 'sink', true, '💀 SUNK by YOU!');
-        }
-      }
-    } else {
-      p.shield = true;
-      const healed = Math.min(15, p.maxHp - p.hp);
-      p.hp = Math.min(p.maxHp, p.hp + 15);
-      SoundFX.play('shield');
-      spawnFloatText(p.x, p.y, `+${healed}❤️`, '#16a34a');
-      p.lastMove = `Shield +${healed} HP`;
-      pushEv('YOU', p.color, 'move', true, `🛡️ Shield ON & healed +${healed} HP`);
-    }
-  } else {
-    SoundFX.play('error');
-    toast('Wrong answer! Move failed!', 'error');
-    p.lastMove = `Failed ${actionType} (wrong code)`;
-    pushEv('YOU', p.color, 'combat', true, `❌ Code failed — ${actionType} misfired!`);
+      card.addEventListener('click', () => openChestModal(c));
+      grid.appendChild(card);
+    });
   }
 
-  // AI Turns (Log EVERY AI ship's action!)
-  r3.ships.filter(s => !s.isPlayer && s.alive).forEach(ai => {
-    if (ai.fuel <= 0) {
-      ai.shield = true;
-      ai.lastMove = 'Out of Fuel (Shield)';
-      pushEv(ai.name, ai.color, 'move', false, '⚠️ Out of Fuel — used free Shield');
+  function openChestModal(chest) {
+    sfx.tap();
+    activeChest = chest;
+    const triesLeft = state.r1Tries[chest.id] ?? 2;
+    document.getElementById('m1-tier').textContent = `${chest.tier} Chest`;
+    document.getElementById('m1-tier').className = `pill-3d px-2.5 py-0.5 text-[11px] font-extrabold ${chest.color}`;
+    document.getElementById('m1-title').textContent = `${chest.icon} ${chest.title}`;
+    document.getElementById('m1-question').textContent = chest.q;
+    document.getElementById('m1-tries').textContent = triesLeft;
+    document.getElementById('m1-reward').textContent = `+${chest.reward} Gold`;
+
+    const fb = document.getElementById('m1-feedback');
+    fb.classList.add('hidden');
+
+    const opts = document.getElementById('m1-options');
+    opts.innerHTML = '';
+    chest.options.forEach(opt => {
+      const b = document.createElement('button');
+      b.className = 'btn-3d plastic-white py-2.5 px-4 text-sm text-left';
+      b.textContent = opt;
+      b.addEventListener('click', () => answerChest(opt));
+      opts.appendChild(b);
+    });
+
+    document.getElementById('modal-r1').classList.remove('hidden');
+  }
+
+  function answerChest(choice) {
+    if (!activeChest) return;
+    const c = activeChest;
+    const fb = document.getElementById('m1-feedback');
+    fb.classList.remove('hidden');
+
+    if (choice === c.ans) {
+      sfx.win();
+      state.r1Opened[c.id] = true;
+      state.gold += c.reward;
+      updateGoldUI();
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-emerald-100 border-emerald-600 text-emerald-950';
+      fb.textContent = `🎉 Correct! +${c.reward} Gold added to Team Wallet! (${c.explain})`;
+      renderR1();
+      setTimeout(() => document.getElementById('modal-r1').classList.add('hidden'), 1300);
+    } else {
+      sfx.err();
+      const left = (state.r1Tries[c.id] ?? 2) - 1;
+      state.r1Tries[c.id] = left;
+      document.getElementById('m1-tries').textContent = left;
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-rose-100 border-rose-600 text-rose-950';
+      fb.textContent = left > 0 ? '❌ Not quite! 1 try left on this chest.' : '🔒 Out of tries for this chest! Pick another.';
+      renderR1();
+      if (left <= 0) setTimeout(() => document.getElementById('modal-r1').classList.add('hidden'), 1100);
+    }
+  }
+
+  /* ==================== ROUND 2: 3 HANDS-ON STALLS ==================== */
+  let r2ModalTimer = null;
+  let r2PendingPart = null;
+  let r2PickedItems = [];
+
+  function drawShipSVG() {
+    const svg = document.getElementById('ship-svg');
+    const hullTier = state.ship.hull ? state.ship.hull.tierIdx + 1 : 0;
+    const canTier = state.ship.cannon ? state.ship.cannon.tierIdx + 1 : 0;
+    const engTier = state.ship.engine ? state.ship.engine.tierIdx + 1 : 0;
+
+    const hullColors = ['#94a3b8', '#38bdf8', '#f59e0b', '#a855f7'];
+    const hullColor = hullColors[hullTier];
+
+    svg.innerHTML = `
+      <ellipse cx="130" cy="108" rx="95" ry="10" fill="#0284c7" opacity="0.35"/>
+      <!-- Motor Exhaust -->
+      ${engTier > 0 ? `<rect x="26" y="72" width="${18 + engTier * 4}" height="16" rx="5" fill="#fb923c" stroke="#16243b" stroke-width="3"/>` : ''}
+      ${engTier >= 2 ? `<circle cx="18" cy="80" r="6" fill="#fde047" stroke="#16243b" stroke-width="2.5"/>` : ''}
+      <!-- Main Hull -->
+      <path d="M40 72 L220 72 L200 100 L56 100 Z" fill="${hullColor}" stroke="#16243b" stroke-width="4" stroke-linejoin="round"/>
+      <!-- Cabin -->
+      <rect x="82" y="44" width="66" height="28" rx="8" fill="#ffffff" stroke="#16243b" stroke-width="3.5"/>
+      <rect x="96" y="51" width="18" height="12" rx="3" fill="#38bdf8" stroke="#16243b" stroke-width="2.5"/>
+      <rect x="120" y="51" width="18" height="12" rx="3" fill="#38bdf8" stroke="#16243b" stroke-width="2.5"/>
+      <!-- Radar Mast -->
+      <line x1="115" y1="44" x2="115" y2="24" stroke="#16243b" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="115" cy="22" r="5" fill="#4ade80" stroke="#16243b" stroke-width="2.5"/>
+      <!-- Cannon -->
+      ${canTier === 0 ? `<rect x="160" y="58" width="24" height="14" rx="4" fill="#475569" stroke="#16243b" stroke-width="3"/>` : ''}
+      ${canTier === 1 ? `<rect x="156" y="54" width="38" height="18" rx="5" fill="#ef4444" stroke="#16243b" stroke-width="3"/>` : ''}
+      ${canTier === 2 ? `<rect x="154" y="50" width="48" height="22" rx="6" fill="#e11d48" stroke="#16243b" stroke-width="3.5"/><rect x="198" y="55" width="18" height="10" rx="3" fill="#fde047" stroke="#16243b" stroke-width="2.5"/>` : ''}
+      ${canTier === 3 ? `<rect x="152" y="46" width="54" height="26" rx="7" fill="#9333ea" stroke="#16243b" stroke-width="3.5"/><rect x="200" y="50" width="26" height="9" rx="3" fill="#fde047" stroke="#16243b" stroke-width="2.5"/><rect x="200" y="61" width="22" height="9" rx="3" fill="#fb7185" stroke="#16243b" stroke-width="2.5"/>` : ''}
+    `;
+
+    const tag = hullTier + canTier + engTier === 0
+      ? 'Starter Boat'
+      : hullTier >= 3 ? 'Titanium Fortress'
+      : canTier >= 3 ? 'Mega Gunboat'
+      : engTier >= 3 ? 'Turbo Interceptor'
+      : 'Upgraded Warship';
+    document.getElementById('ship-build-tag').textContent = tag;
+  }
+
+  function renderR2() {
+    const stats = getShipStats();
+    document.getElementById('r2-stat-hp').textContent = stats.hp;
+    document.getElementById('r2-stat-dmg').textContent = `${stats.dmg} (R${stats.range})`;
+    document.getElementById('r2-stat-fuel').textContent = `${stats.fuel}⛽ / M${stats.move}`;
+    document.getElementById('r2-power-badge').textContent = `Power: ${stats.hp + stats.dmg + stats.fuel}`;
+    drawShipSVG();
+
+    // Stall button highlight
+    const stallStyles = {
+      cannon: 'plastic-teal',
+      engine: 'plastic-blue',
+      hull: 'plastic-orange'
+    };
+    ['cannon', 'engine', 'hull'].forEach(s => {
+      const btn = document.getElementById(`stall-${s}`);
+      btn.className = `btn-3d py-2.5 px-2 text-xs sm:text-sm flex flex-col items-center leading-tight ${
+        state.r2Stall === s ? stallStyles[s] : 'plastic-white'
+      }`;
+    });
+
+    // Parts for selected stall
+    const grid = document.getElementById('r2-parts-grid');
+    grid.innerHTML = '';
+    const list = R2_PARTS[state.r2Stall];
+    const currentEquipped = state.ship[state.r2Stall];
+
+    list.forEach(part => {
+      const owned = currentEquipped && currentEquipped.id === part.id;
+      const canAfford = state.gold >= part.price;
+
+      const card = document.createElement('div');
+      card.className = 'card-3d p-4 flex flex-col justify-between gap-3';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="pill-3d bg-sky-100 text-sky-900 px-2.5 py-0.5 text-[10px] font-extrabold">Tier ${part.tierIdx + 1}</span>
+            <span class="font-cartoon font-bold text-sm text-amber-700">🪙 ${part.price}G</span>
+          </div>
+          <h3 class="font-cartoon font-bold text-lg mt-2 leading-tight">${part.name}</h3>
+          <p class="text-xs font-extrabold text-emerald-700 mt-0.5">${part.statText}</p>
+        </div>
+        <button class="btn-3d w-full py-2.5 text-xs sm:text-sm ${
+          owned ? 'plastic-green' : canAfford ? stallStyles[state.r2Stall] : 'plastic-white'
+        }" ${owned ? 'disabled' : ''}>
+          ${owned ? '✅ Equipped' : canAfford ? '🛠️ Do Task & Buy' : `Need ${part.price}G`}
+        </button>
+      `;
+
+      const btn = card.querySelector('button');
+      if (!owned) {
+        btn.addEventListener('click', () => {
+          if (state.gold < part.price) {
+            sfx.err();
+            toast(`Need ${part.price} Gold! Tap +150G to test.`, 'yellow');
+            return;
+          }
+          openStallTaskModal(state.r2Stall, part);
+        });
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function openStallTaskModal(stallType, part) {
+    sfx.tap();
+    r2PendingPart = { stallType, part };
+    r2PickedItems = [];
+
+    clearInterval(r2ModalTimer);
+    let secs = stallType === 'hull' ? 60 : 120;
+    document.getElementById('m2-timer-pill').textContent = fmtTime(secs);
+    r2ModalTimer = setInterval(() => {
+      secs--;
+      document.getElementById('m2-timer-pill').textContent = fmtTime(secs);
+      if (secs <= 0) {
+        clearInterval(r2ModalTimer);
+        sfx.err();
+        toast('Time up on this desk task! Try again.', 'red');
+        document.getElementById('modal-r2').classList.add('hidden');
+      }
+    }, 1000);
+
+    const badge = document.getElementById('m2-badge');
+    const title = document.getElementById('m2-title');
+    const desc = document.getElementById('m2-desc');
+    const fb = document.getElementById('m2-feedback');
+    fb.classList.add('hidden');
+
+    if (stallType === 'cannon') {
+      const task = CODE_STRIP_TASKS[part.tierIdx];
+      badge.className = 'pill-3d plastic-teal px-2.5 py-0.5 text-[11px] font-bold';
+      badge.textContent = '💥 Cannon Stall • Tech Task';
+      title.textContent = `Unlock ${part.name} (${part.price}G)`;
+      desc.textContent = task.desc;
+      renderCodeStripUI(task);
+    } else if (stallType === 'engine') {
+      const task = SWITCH_TASKS[part.tierIdx];
+      badge.className = 'pill-3d plastic-blue px-2.5 py-0.5 text-[11px] font-bold';
+      badge.textContent = '⚙️ Engine Stall • Semi-Tech Task';
+      title.textContent = `Unlock ${part.name} (${part.price}G)`;
+      desc.textContent = task.desc;
+      renderSwitchUI(task);
+    } else {
+      const task = ARMOR_CARD_TASKS[part.tierIdx];
+      badge.className = 'pill-3d plastic-orange px-2.5 py-0.5 text-[11px] font-bold';
+      badge.textContent = '🛡️ Hull Stall • Non-Tech Task';
+      title.textContent = `Unlock ${part.name} (${part.price}G)`;
+      desc.textContent = task.desc;
+      renderArmorCardUI(task);
+    }
+
+    document.getElementById('modal-r2').classList.remove('hidden');
+  }
+
+  function renderCodeStripUI(task) {
+    const area = document.getElementById('m2-interactive');
+    area.innerHTML = '';
+
+    // Built order preview
+    const preview = document.createElement('div');
+    preview.className = 'bg-[#16243b] text-emerald-300 font-code text-xs p-3 rounded-2xl border-2 border-[#16243b] min-h-[78px] space-y-1';
+    if (r2PickedItems.length === 0) {
+      preview.innerHTML = '<div class="text-slate-400">Tap the shuffled paper strips below in the right order...</div>';
+    } else {
+      r2PickedItems.forEach((id, idx) => {
+        const s = task.strips.find(x => x.id === id);
+        const line = document.createElement('div');
+        line.textContent = `${idx + 1}. ${s.text}`;
+        preview.appendChild(line);
+      });
+    }
+    area.appendChild(preview);
+
+    // Shuffled strips
+    const list = document.createElement('div');
+    list.className = 'space-y-2';
+    task.strips.forEach(strip => {
+      const used = r2PickedItems.includes(strip.id);
+      const btn = document.createElement('button');
+      btn.className = `code-strip w-full px-3.5 py-2.5 text-left font-code text-xs sm:text-sm font-bold flex items-center justify-between ${used ? 'opacity-40' : ''}`;
+      btn.disabled = used;
+      btn.innerHTML = `<span>${strip.text}</span><span class="text-[10px] font-sans font-extrabold text-slate-500">${used ? 'Picked' : 'Tap'}</span>`;
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        r2PickedItems.push(strip.id);
+        renderCodeStripUI(task);
+      });
+      list.appendChild(btn);
+    });
+    area.appendChild(list);
+  }
+
+  function renderSwitchUI(task) {
+    const area = document.getElementById('m2-interactive');
+    area.innerHTML = '';
+
+    // Sequence display
+    const seq = document.createElement('div');
+    seq.className = 'bg-[#1e3a8a] text-white rounded-2xl border-[3px] border-[#16243b] p-3 text-center font-cartoon font-bold text-base tracking-wide';
+    seq.textContent = r2PickedItems.length ? `Order: ${r2PickedItems.join(' → ')}` : 'Tap switches in start order...';
+    area.appendChild(seq);
+
+    // 5 Switch buttons
+    const row = document.createElement('div');
+    row.className = 'grid grid-cols-5 gap-2';
+    task.switches.forEach(sw => {
+      const idx = r2PickedItems.indexOf(sw);
+      const on = idx !== -1;
+      const btn = document.createElement('button');
+      btn.className = `btn-3d py-3.5 text-lg flex flex-col items-center ${on ? 'plastic-green' : 'plastic-white'}`;
+      btn.disabled = on;
+      btn.innerHTML = `<span>${sw}</span><span class="text-[10px] font-extrabold">${on ? `#${idx + 1}` : 'OFF'}</span>`;
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        r2PickedItems.push(sw);
+        renderSwitchUI(task);
+      });
+      row.appendChild(btn);
+    });
+    area.appendChild(row);
+  }
+
+  function renderArmorCardUI(task) {
+    const area = document.getElementById('m2-interactive');
+    area.innerHTML = '';
+
+    const sum = r2PickedItems.reduce((a, b) => a + b, 0);
+    const bar = document.createElement('div');
+    bar.className = 'flex items-center justify-between bg-amber-100 border-2 border-[#16243b] rounded-2xl px-4 py-2 text-xs sm:text-sm font-extrabold';
+    bar.innerHTML = `<span>Picked: ${r2PickedItems.length} / ${task.count} cards</span><span>Sum: <b>${sum}</b> / ${task.target}</span>`;
+    area.appendChild(bar);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-3 gap-2.5';
+    task.cards.forEach(val => {
+      const sel = r2PickedItems.includes(val);
+      const btn = document.createElement('button');
+      btn.className = `armor-card py-4 font-cartoon font-bold text-2xl ${sel ? 'selected' : ''}`;
+      btn.textContent = val;
+      btn.addEventListener('click', () => {
+        sfx.tap();
+        if (sel) {
+          r2PickedItems = r2PickedItems.filter(x => x !== val);
+        } else if (r2PickedItems.length < task.count) {
+          r2PickedItems.push(val);
+        }
+        renderArmorCardUI(task);
+      });
+      grid.appendChild(btn);
+    });
+    area.appendChild(grid);
+  }
+
+  function checkStallTask() {
+    if (!r2PendingPart) return;
+    const { stallType, part } = r2PendingPart;
+    const fb = document.getElementById('m2-feedback');
+    fb.classList.remove('hidden');
+
+    let passed = false;
+    if (stallType === 'cannon') {
+      const task = CODE_STRIP_TASKS[part.tierIdx];
+      passed = JSON.stringify(r2PickedItems) === JSON.stringify(task.order);
+    } else if (stallType === 'engine') {
+      const task = SWITCH_TASKS[part.tierIdx];
+      passed = JSON.stringify(r2PickedItems) === JSON.stringify(task.order);
+    } else {
+      const task = ARMOR_CARD_TASKS[part.tierIdx];
+      const sum = r2PickedItems.reduce((a, b) => a + b, 0);
+      passed = r2PickedItems.length === task.count && sum === task.target;
+    }
+
+    if (passed) {
+      clearInterval(r2ModalTimer);
+      sfx.win();
+      state.gold -= part.price;
+      state.ship[stallType] = part;
+      updateGoldUI();
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-emerald-100 border-emerald-600 text-emerald-950';
+      fb.textContent = `🎉 Task cleared! ${part.name} equipped on your ship!`;
+      renderR2();
+      // Reset battle so upgraded ship stats carry in
+      battle = null;
+      setTimeout(() => document.getElementById('modal-r2').classList.add('hidden'), 1000);
+    } else {
+      sfx.err();
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-rose-100 border-rose-600 text-rose-950';
+      fb.textContent = '❌ Not right yet! Tap Clear and try again.';
+    }
+  }
+
+  /* ==================== ROUND 3: OFFLINE 1v1 SEA BATTLE ==================== */
+  const GRID = 8;
+  const COL_LABELS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  let battle = null;
+  let moveTimerId = null;
+  let raceTimerId = null;
+  let activeQIdx = 0;
+
+  function coordStr(x, y) {
+    return `${COL_LABELS[x]}${y + 1}`;
+  }
+
+  function initBattle(force = false) {
+    if (battle && !force) return;
+    clearInterval(moveTimerId);
+    clearInterval(raceTimerId);
+
+    const myStats = getShipStats();
+    const rival = R3_BRACKET[state.bracketIdx];
+
+    battle = {
+      turn: 1,
+      stormRing: 0, // becomes 1 at Turn 4, 2 at Turn 8
+      phase: 'code', // 'code' | 'move' | 'over'
+      activeTeam: null, // 'a' | 'b'
+      selectedAct: 'move', // 'move' | 'shoot' | 'repair'
+      moveSeconds: 15,
+      a: {
+        id: 'a', name: state.r3Mode === 'host' ? 'Team A' : 'Team A (You)',
+        x: 1, y: 3, hp: myStats.hp, maxHp: myStats.hp, dmg: myStats.dmg,
+        fuel: myStats.fuel, move: myStats.move, range: myStats.range,
+        last: 'Ready', color: '#0284c7'
+      },
+      b: {
+        id: 'b', name: state.r3Mode === 'host' ? 'Team B' : rival.rivalName,
+        x: 6, y: 4, hp: rival.hp, maxHp: rival.hp, dmg: rival.dmg,
+        fuel: rival.fuel, move: rival.move, range: rival.range,
+        last: 'Ready', color: '#e11d48'
+      },
+      rocks: [{ x: 3, y: 2 }, { x: 4, y: 5 }],
+      trails: [],
+      popups: [],
+      logs: []
+    };
+
+    addLog('info', `⚓ ${rival.stage}: ${battle.a.name} vs ${battle.b.name} — Offline Projector Ready!`);
+    document.getElementById('r3-gameover').classList.add('hidden');
+    syncR3UI();
+    drawBattle();
+  }
+
+  function initBattleIfNeeded() {
+    if (!battle) initBattle(true);
+    else syncR3UI();
+  }
+
+  function addLog(kind, text) {
+    if (!battle) return;
+    battle.logs.unshift({ turn: battle.turn, kind, text });
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const box = document.getElementById('r3-log');
+    if (!battle) return;
+    box.innerHTML = '';
+
+    ['all', 'hits', 'you'].forEach(f => {
+      const btn = document.getElementById(`log-filter-${f}`);
+      btn.className = `btn-3d px-2 py-0.5 text-[10px] ${state.logFilter === f ? 'plastic-blue' : 'plastic-white'}`;
+    });
+
+    const filtered = battle.logs.filter(item => {
+      if (state.logFilter === 'hits') return item.kind === 'hit' || item.kind === 'storm';
+      if (state.logFilter === 'you') return item.text.includes('Team A');
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      box.innerHTML = '<div class="text-slate-400 text-center py-4">No matching logs yet.</div>';
       return;
     }
-    const enemies = r3.ships.filter(e => e.alive && e.id !== ai.id);
-    if (!enemies.length) return;
-    const inRange = enemies.filter(e => distGrid(ai, e) <= ai.range);
-    if (inRange.length && !inStorm(ai.x, ai.y)) {
-      inRange.sort((a, b) => b.hp - a.hp);
-      const tgt = inRange[0];
-      ai.fuel--;
-      r3.trails.push({ type: 'shoot', x1: ai.x, y1: ai.y, x2: tgt.x, y2: tgt.y, color: ai.color });
-      spawnProjectile(ai, tgt);
-      const dmg = tgt.shield ? Math.round(ai.dmg * 0.5) : ai.dmg;
-      tgt.hp -= dmg;
-      spawnFloatText(tgt.x, tgt.y, `-${dmg}`, '#e11d48');
-      ai.lastMove = `Shot ${tgt.name} (-${dmg} HP)`;
-      pushEv(ai.name, ai.color, 'combat', tgt.isPlayer, `💥 Shot ${tgt.name} for -${dmg} HP${tgt.shield ? ' (Blocked 50%)' : ''}`);
-      if (tgt.hp <= 0) {
-        tgt.hp = 0; tgt.alive = false; ai.kills++;
-        tgt.lastMove = `Sunk by ${ai.name}`;
-        spawnExplosion(tgt.x, tgt.y, '#f43f5e');
-        pushEv(tgt.name, tgt.color, 'sink', tgt.isPlayer, `💀 SUNK by ${ai.name}!`);
-      }
+
+    filtered.forEach(item => {
+      const row = document.createElement('div');
+      const styles = {
+        hit: 'bg-rose-100 border-rose-300 text-rose-950',
+        storm: 'bg-purple-100 border-purple-300 text-purple-950',
+        heal: 'bg-emerald-100 border-emerald-300 text-emerald-950',
+        move: 'bg-sky-50 border-sky-200 text-sky-950',
+        info: 'bg-amber-50 border-amber-200 text-amber-950'
+      };
+      row.className = `rounded-xl px-2.5 py-1.5 border-2 ${styles[item.kind] || styles.info}`;
+      row.textContent = `[T${item.turn}] ${item.text}`;
+      box.appendChild(row);
+    });
+  }
+
+  function syncR3UI() {
+    if (!battle) return;
+    const rival = R3_BRACKET[state.bracketIdx];
+    document.getElementById('r3-stage-badge').textContent = `🏆 ${rival.stage}`;
+    document.getElementById('r3-storm-badge').textContent =
+      battle.stormRing === 0 ? `Turn ${battle.turn} • Storm at T4` : `Turn ${battle.turn} • 🌪️ Storm Ring ${battle.stormRing}`;
+
+    // Mode buttons
+    document.getElementById('mode-ai').className = `btn-3d px-2.5 py-1 text-[11px] ${state.r3Mode === 'ai' ? 'plastic-blue' : 'plastic-white'}`;
+    document.getElementById('mode-host').className = `btn-3d px-2.5 py-1 text-[11px] ${state.r3Mode === 'host' ? 'plastic-purple' : 'plastic-white'}`;
+    document.getElementById('r3-ai-trigger').classList.toggle('hidden', state.r3Mode !== 'ai');
+    document.getElementById('r3-host-trigger').classList.toggle('hidden', state.r3Mode !== 'host');
+
+    // Team A & B cards
+    document.getElementById('name-a').textContent = battle.a.name;
+    document.getElementById('pos-a').textContent = coordStr(battle.a.x, battle.a.y);
+    document.getElementById('hp-a').textContent = `${battle.a.hp}/${battle.a.maxHp}`;
+    document.getElementById('dmg-a').textContent = `${battle.a.dmg} (R${battle.a.range})`;
+    document.getElementById('fuel-a').textContent = battle.a.fuel;
+    document.getElementById('last-a').textContent = battle.a.last;
+
+    document.getElementById('name-b').textContent = battle.b.name;
+    document.getElementById('pos-b').textContent = coordStr(battle.b.x, battle.b.y);
+    document.getElementById('hp-b').textContent = `${battle.b.hp}/${battle.b.maxHp}`;
+    document.getElementById('dmg-b').textContent = `${battle.b.dmg} (R${battle.b.range})`;
+    document.getElementById('fuel-b').textContent = battle.b.fuel;
+    document.getElementById('last-b').textContent = battle.b.last;
+
+    // Phase boxes
+    const inMove = battle.phase === 'move';
+    document.getElementById('r3-phase-code').classList.toggle('hidden', inMove || battle.phase === 'over');
+    document.getElementById('r3-phase-move').classList.toggle('hidden', !inMove);
+    document.getElementById('r3-move-timer-pill').classList.toggle('hidden', !inMove);
+
+    if (inMove) {
+      const mover = battle.activeTeam === 'a' ? battle.a : battle.b;
+      const pill = document.getElementById('r3-active-mover-pill');
+      pill.className = `pill-3d px-2.5 py-0.5 text-[11px] font-bold ${battle.activeTeam === 'a' ? 'plastic-blue' : 'plastic-red'}`;
+      pill.textContent = `${battle.activeTeam === 'a' ? '🔵' : '🔴'} ${mover.name}'s Move`;
+
+      ['move', 'shoot', 'repair'].forEach(act => {
+        const b = document.getElementById(`act-${act}`);
+        const colors = { move: 'plastic-blue', shoot: 'plastic-red', repair: 'plastic-green' };
+        b.className = `btn-3d py-2.5 text-xs sm:text-sm ${battle.selectedAct === act ? colors[act] : 'plastic-white'}`;
+      });
+
+      const hints = {
+        move: `Tap a glowing green tile (up to ${mover.move} boxes, uses 1 Fuel).`,
+        shoot: `Tap the enemy ship if inside red range (${mover.range} boxes, deals ${mover.dmg} DMG).`,
+        repair: `Tap Repair again or tap your ship to heal +15 HP (uses 1 Fuel).`
+      };
+      document.getElementById('r3-move-hint').textContent = hints[battle.selectedAct];
+      document.getElementById('r3-instruction').textContent = `${mover.name}: Call your move before 15s runs out!`;
+    } else if (battle.phase === 'code') {
+      document.getElementById('r3-instruction').textContent =
+        state.r3Mode === 'host'
+          ? 'Host Mode: Click which team solved the coding question first!'
+          : 'Step 1: Win the Coding Race to unlock your 15s move!';
+    }
+
+    renderLogs();
+  }
+
+  function startCodingRace(isPreviewOnly = false) {
+    if (!battle || battle.phase === 'over') return;
+    sfx.tap();
+    const q = R3_QUESTIONS[activeQIdx % R3_QUESTIONS.length];
+    activeQIdx++;
+
+    document.getElementById('m3-badge').textContent = isPreviewOnly ? `Stage Question (${q.lang})` : `Turn ${battle.turn} • ${q.lang} Race`;
+    document.getElementById('m3-title').textContent = isPreviewOnly ? 'Show This on Stage' : 'Solve Faster Than Rival!';
+    document.getElementById('m3-code').textContent = q.code;
+    document.getElementById('m3-q').textContent = q.q;
+    document.getElementById('m3-feedback').classList.add('hidden');
+    document.getElementById('m3-race-bar-wrap').classList.toggle('hidden', isPreviewOnly);
+
+    const opts = document.getElementById('m3-options');
+    opts.innerHTML = '';
+    q.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-3d plastic-white py-2.5 text-sm font-code';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        if (isPreviewOnly) {
+          const fb = document.getElementById('m3-feedback');
+          fb.classList.remove('hidden');
+          fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-emerald-100 border-emerald-600 text-emerald-950';
+          fb.textContent = `Answer Key: ${q.ans}`;
+          return;
+        }
+        resolveCodingRace(opt === q.ans, q.ans);
+      });
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('modal-r3').classList.remove('hidden');
+
+    clearInterval(raceTimerId);
+    if (!isPreviewOnly) {
+      const totalMs = R3_BRACKET[state.bracketIdx].solveMs;
+      const start = Date.now();
+      document.getElementById('m3-rival-bar').style.width = '0%';
+      document.getElementById('m3-rival-pct').textContent = '0%';
+
+      raceTimerId = setInterval(() => {
+        const pct = Math.min(100, Math.round(((Date.now() - start) / totalMs) * 100));
+        document.getElementById('m3-rival-bar').style.width = `${pct}%`;
+        document.getElementById('m3-rival-pct').textContent = `${pct}%`;
+        if (pct >= 100) {
+          clearInterval(raceTimerId);
+          resolveCodingRace(false, q.ans, true);
+        }
+      }, 150);
+    }
+  }
+
+  function resolveCodingRace(playerWon, correctAns, timedOut = false) {
+    clearInterval(raceTimerId);
+    const fb = document.getElementById('m3-feedback');
+    fb.classList.remove('hidden');
+
+    if (playerWon) {
+      sfx.win();
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-emerald-100 border-emerald-600 text-emerald-950';
+      fb.textContent = `⚡ YOU WON THE TURN! Answer: ${correctAns}. 15-second Move Timer starting!`;
+      addLog('info', `⚡ ${battle.a.name} solved coding first! (15s to move)`);
+      setTimeout(() => {
+        document.getElementById('modal-r3').classList.add('hidden');
+        beginMovePhase('a');
+      }, 850);
     } else {
-      const ox = ai.x, oy = ai.y;
-      const goal = inStorm(ai.x, ai.y) ? { x: 6, y: 6 } : enemies[0];
-      let best = { x: ai.x, y: ai.y, d: distGrid(ai, goal) };
-      for (let nx = Math.max(0, ai.x - ai.move); nx <= Math.min(GRID - 1, ai.x + ai.move); nx++) {
-        for (let ny = Math.max(0, ai.y - ai.move); ny <= Math.min(GRID - 1, ai.y + ai.move); ny++) {
-          if (distGrid(ai, { x: nx, y: ny }) <= ai.move && !isRock(nx, ny) && !shipAt(nx, ny)) {
-            const d = distGrid({ x: nx, y: ny }, goal) + (inStorm(nx, ny) ? 20 : 0);
-            if (d < best.d) best = { x: nx, y: ny, d };
+      sfx.err();
+      fb.className = 'rounded-2xl p-3 text-xs font-extrabold border-2 bg-rose-100 border-rose-600 text-rose-950';
+      fb.textContent = timedOut
+        ? `⏱️ Rival solved it first! (Answer: ${correctAns})`
+        : `❌ Wrong answer! Correct was ${correctAns}. Rival wins this turn!`;
+      addLog('info', `🔴 ${battle.b.name} won the coding race!`);
+      setTimeout(() => {
+        document.getElementById('modal-r3').classList.add('hidden');
+        runAIMove();
+      }, 1000);
+    }
+  }
+
+  function beginMovePhase(teamId) {
+    if (!battle || battle.phase === 'over') return;
+    battle.phase = 'move';
+    battle.activeTeam = teamId;
+    battle.selectedAct = 'move';
+    battle.moveSeconds = 15;
+
+    const pill = document.getElementById('r3-move-timer-pill');
+    pill.classList.remove('pulse-urgent', 'plastic-red');
+    pill.classList.add('plastic-yellow');
+    document.getElementById('r3-move-timer').textContent = '15';
+
+    clearInterval(moveTimerId);
+    moveTimerId = setInterval(() => {
+      battle.moveSeconds--;
+      document.getElementById('r3-move-timer').textContent = String(Math.max(0, battle.moveSeconds));
+      if (battle.moveSeconds <= 5) {
+        pill.classList.remove('plastic-yellow');
+        pill.classList.add('plastic-red', 'pulse-urgent');
+      }
+      if (battle.moveSeconds <= 0) {
+        clearInterval(moveTimerId);
+        sfx.err();
+        const mover = battle.activeTeam === 'a' ? battle.a : battle.b;
+        mover.last = 'Timed out (15s)';
+        addLog('info', `⏱️ ${mover.name} ran out of 15s and lost the turn!`);
+        finishTurn();
+      }
+    }, 1000);
+
+    syncR3UI();
+    drawBattle();
+  }
+
+  function isRock(x, y) {
+    return battle.rocks.some(r => r.x === x && r.y === y);
+  }
+
+  function isInStorm(x, y) {
+    if (battle.stormRing <= 0) return false;
+    const r = battle.stormRing;
+    return x < r || y < r || x >= GRID - r || y >= GRID - r;
+  }
+
+  function manhattan(x1, y1, x2, y2) {
+    return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+  }
+
+  function executeMoveAction(tx, ty) {
+    if (!battle || battle.phase !== 'move') return;
+    const mover = battle.activeTeam === 'a' ? battle.a : battle.b;
+    const enemy = battle.activeTeam === 'a' ? battle.b : battle.a;
+
+    if (mover.fuel <= 0 && battle.selectedAct !== 'repair') {
+      sfx.err();
+      toast('0 Fuel left! Only Repair works.', 'yellow');
+      return;
+    }
+
+    if (battle.selectedAct === 'move') {
+      const dist = manhattan(mover.x, mover.y, tx, ty);
+      if (dist < 1 || dist > mover.move || isRock(tx, ty) || (tx === enemy.x && ty === enemy.y)) {
+        sfx.err();
+        toast('Tap a glowing green tile!', 'yellow');
+        return;
+      }
+      clearInterval(moveTimerId);
+      sfx.tap();
+      battle.trails = [{ fromX: mover.x, fromY: mover.y, toX: tx, toY: ty, kind: 'move', color: mover.color }];
+      const fromStr = coordStr(mover.x, mover.y);
+      mover.x = tx;
+      mover.y = ty;
+      mover.fuel = Math.max(0, mover.fuel - 1);
+      mover.last = `Moved to ${coordStr(tx, ty)}`;
+      addLog('move', `🧭 ${mover.name} sailed ${fromStr} → ${coordStr(tx, ty)} (-1 Fuel).`);
+      finishTurn();
+    } else if (battle.selectedAct === 'shoot') {
+      const dist = manhattan(mover.x, mover.y, enemy.x, enemy.y);
+      if (tx !== enemy.x || ty !== enemy.y || dist > mover.range) {
+        sfx.err();
+        toast(`Enemy must be within ${mover.range} boxes!`, 'red');
+        return;
+      }
+      clearInterval(moveTimerId);
+      sfx.boom();
+      battle.trails = [{ fromX: mover.x, fromY: mover.y, toX: enemy.x, toY: enemy.y, kind: 'shoot', color: '#ef4444' }];
+      mover.fuel = Math.max(0, mover.fuel - 1);
+      enemy.hp = Math.max(0, enemy.hp - mover.dmg);
+      battle.popups = [{ x: enemy.x, y: enemy.y, text: `-${mover.dmg}`, color: '#e11d48' }];
+      mover.last = `Shot ${enemy.name} (-${mover.dmg})`;
+      addLog('hit', `💥 ${mover.name} shot ${enemy.name} for -${mover.dmg} HP! (${enemy.hp} HP left)`);
+      finishTurn();
+    } else if (battle.selectedAct === 'repair') {
+      clearInterval(moveTimerId);
+      sfx.heal();
+      const heal = 15;
+      mover.fuel = Math.max(0, mover.fuel - 1);
+      mover.hp = Math.min(mover.maxHp, mover.hp + heal);
+      battle.trails = [];
+      battle.popups = [{ x: mover.x, y: mover.y, text: `+${heal}`, color: '#16a34a' }];
+      mover.last = `Repaired +${heal} HP`;
+      addLog('heal', `🔧 ${mover.name} repaired +${heal} HP (${mover.hp}/${mover.maxHp}).`);
+      finishTurn();
+    }
+  }
+
+  function runAIMove() {
+    if (!battle || battle.phase === 'over') return;
+    const ai = battle.b;
+    const player = battle.a;
+    const dist = manhattan(ai.x, ai.y, player.x, player.y);
+
+    if (ai.fuel > 0 && dist <= ai.range) {
+      sfx.boom();
+      ai.fuel--;
+      player.hp = Math.max(0, player.hp - ai.dmg);
+      battle.trails = [{ fromX: ai.x, fromY: ai.y, toX: player.x, toY: player.y, kind: 'shoot', color: '#ef4444' }];
+      battle.popups = [{ x: player.x, y: player.y, text: `-${ai.dmg}`, color: '#e11d48' }];
+      ai.last = `Shot you (-${ai.dmg})`;
+      addLog('hit', `💥 ${ai.name} fired at ${player.name} for -${ai.dmg} HP!`);
+    } else if (ai.hp <= ai.maxHp * 0.45 && ai.fuel > 0) {
+      sfx.heal();
+      ai.fuel--;
+      ai.hp = Math.min(ai.maxHp, ai.hp + 15);
+      battle.trails = [];
+      battle.popups = [{ x: ai.x, y: ai.y, text: '+15', color: '#16a34a' }];
+      ai.last = 'Repaired +15 HP';
+      addLog('heal', `🔧 ${ai.name} repaired +15 HP.`);
+    } else if (ai.fuel > 0) {
+      // Move closer to player (prefer safe non-storm tile)
+      let best = { x: ai.x, y: ai.y, score: 999 };
+      for (let x = 0; x < GRID; x++) {
+        for (let y = 0; y < GRID; y++) {
+          const d = manhattan(ai.x, ai.y, x, y);
+          if (d >= 1 && d <= ai.move && !isRock(x, y) && !(x === player.x && y === player.y)) {
+            const sc = manhattan(x, y, player.x, player.y) + (isInStorm(x, y) ? 6 : 0);
+            if (sc < best.score) best = { x, y, score: sc };
           }
         }
       }
-      if (best.x !== ai.x || best.y !== ai.y) {
-        ai.x = best.x; ai.y = best.y; ai.fuel--;
-        r3.trails.push({ type: 'move', x1: ox, y1: oy, x2: ai.x, y2: ai.y, color: ai.color });
-        ai.lastMove = `Moved (${ox + 1},${oy + 1}) → (${ai.x + 1},${ai.y + 1})`;
-        pushEv(ai.name, ai.color, 'move', false, `🧭 Moved (${ox + 1},${oy + 1}) → (${ai.x + 1},${ai.y + 1})`);
-        const cIdx = r3.crates.findIndex(c => c.x === ai.x && c.y === ai.y);
-        if (cIdx !== -1) {
-          r3.crates.splice(cIdx, 1);
-          ai.fuel += 3;
-          spawnFloatText(ai.x, ai.y, '+3⛽', '#fb923c');
-          pushEv(ai.name, ai.color, 'info', false, '⛽ Grabbed Fuel Crate (+3 Fuel)');
-        }
-      } else {
-        ai.shield = true;
-        ai.lastMove = 'Held position (Shield)';
-        pushEv(ai.name, ai.color, 'move', false, '🛡️ Stayed in place & shielded');
-      }
+      sfx.tap();
+      battle.trails = [{ fromX: ai.x, fromY: ai.y, toX: best.x, toY: best.y, kind: 'move', color: ai.color }];
+      const oldPos = coordStr(ai.x, ai.y);
+      ai.x = best.x;
+      ai.y = best.y;
+      ai.fuel--;
+      ai.last = `Moved to ${coordStr(ai.x, ai.y)}`;
+      addLog('move', `🧭 ${ai.name} sailed ${oldPos} → ${coordStr(ai.x, ai.y)}.`);
+    } else {
+      ai.last = '0 Fuel (Skipped)';
+      addLog('info', `⛽ ${ai.name} has 0 Fuel left.`);
     }
-  });
-
-  // Storm
-  r3.turn++;
-  if (r3.turn === 4 || r3.turn === 7 || r3.turn === 10) {
-    r3.stormRing++;
-    toast('🌪️ Storm shrunk! Head to center!', 'warn');
-    pushEv('STORM', '#e11d48', 'storm', true, `🌪️ Red Storm shrunk! Ring ${r3.stormRing} is now dangerous.`);
+    finishTurn();
   }
-  r3.ships.filter(s => s.alive).forEach(sh => {
-    if (inStorm(sh.x, sh.y)) {
-      sh.hp -= 15;
-      spawnFloatText(sh.x, sh.y, '-15🌪️', '#e11d48');
-      pushEv(sh.name, sh.color, 'storm', sh.isPlayer, '🌪️ Took -15 HP Storm damage!');
-      if (sh.hp <= 0) {
-        sh.hp = 0; sh.alive = false;
-        sh.lastMove = 'Sunk in Storm';
-        spawnExplosion(sh.x, sh.y, '#f43f5e');
-        pushEv(sh.name, sh.color, 'sink', sh.isPlayer, '💀 SUNK in the Storm!');
-      }
+
+  function finishTurn() {
+    if (!battle) return;
+    clearInterval(moveTimerId);
+
+    // Check immediate sink
+    if (checkWinner()) return;
+
+    battle.turn++;
+    // Storm shrinks at Turn 4 and Turn 8
+    if (battle.turn === 4 && battle.stormRing < 1) {
+      battle.stormRing = 1;
+      addLog('storm', '🌪️ Storm closed in on outer ring! (-15 HP if inside)');
+    } else if (battle.turn === 8 && battle.stormRing < 2) {
+      battle.stormRing = 2;
+      addLog('storm', '🌪️ Storm Ring 2! Center battle only!');
     }
-  });
 
-  r3.turnLogs.unshift({ turn: turnNum, events });
-  renderBattleLog();
-
-  const alive = r3.ships.filter(s => s.alive);
-  if (!p.alive) {
-    endBattle(false, 'Your boat sank! Upgrade your Hull in the Shop and try again.');
-  } else if (alive.length === 1 && alive[0].isPlayer) {
-    endBattle(true, `Last ship floating with ${p.hp} HP and ${p.kills} sink(s)!`);
-  } else if (r3.turn > r3.maxTurns) {
-    alive.sort((a, b) => b.hp - a.hp || b.kills - a.kills);
-    const won = alive[0].isPlayer;
-    endBattle(won, won ? `Time's up! You won with ${p.hp} HP!` : `Time's up! ${alive[0].name} won with ${alive[0].hp} HP.`);
-  }
-  renderR3UI();
-}
-
-function endBattle(won, desc) {
-  state.r3.gameOver = true;
-  document.getElementById('r3-go-icon').textContent = won ? '🏆' : '💥';
-  document.getElementById('r3-go-title').textContent = won ? 'YOU WON!' : 'SHIP SUNK!';
-  document.getElementById('r3-go-desc').textContent = desc;
-  document.getElementById('r3-gameover').classList.remove('hidden');
-  if (won) {
-    SoundFX.play('win');
-    if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-  }
-}
-
-function spawnProjectile(from, to) {
-  state.r3.projectiles.push({
-    x1: (from.x + 0.5) * cellSize, y1: (from.y + 0.5) * cellSize,
-    x2: (to.x + 0.5) * cellSize, y2: (to.y + 0.5) * cellSize, t: 0
-  });
-}
-function spawnExplosion(gx, gy, color) {
-  state.r3.explosions.push({ x: (gx + 0.5) * cellSize, y: (gy + 0.5) * cellSize, r: 5, alpha: 1, color });
-}
-
-function resizeCanvas() {
-  const wrap = document.getElementById('canvas-wrap');
-  if (!wrap) return;
-  const size = Math.max(260, Math.floor(wrap.clientWidth));
-  canvas.width = size;
-  canvas.height = size;
-  cellSize = size / GRID;
-}
-
-function drawBattle() {
-  const r3 = state.r3;
-  if (!r3.initialized) return;
-  const w = canvas.width, h = canvas.height;
-  const now = performance.now() / 1000;
-  ctx.clearRect(0, 0, w, h);
-
-  const p = r3.ships[0];
-
-  // Bright Cartoon Ocean Grid
-  for (let x = 0; x < GRID; x++) {
-    for (let y = 0; y < GRID; y++) {
-      const px = x * cellSize, py = y * cellSize;
-      ctx.fillStyle = (x + y) % 2 === 0 ? '#38bdf8' : '#0ea5e9';
-      ctx.fillRect(px, py, cellSize, cellSize);
-
-      if (inStorm(x, y)) {
-        ctx.fillStyle = `rgba(225, 29, 72, ${0.42 + 0.1 * Math.sin(now * 4)})`;
-        ctx.fillRect(px, py, cellSize, cellSize);
+    // Apply storm damage
+    [battle.a, battle.b].forEach(ship => {
+      if (isInStorm(ship.x, ship.y)) {
+        ship.hp = Math.max(0, ship.hp - 15);
+        battle.popups.push({ x: ship.x, y: ship.y, text: '-15🌪️', color: '#9333ea' });
+        addLog('storm', `🌪️ ${ship.name} took -15 storm damage!`);
       }
+    });
 
-      if (!r3.gameOver && p && p.alive) {
-        const d = distGrid(p, { x, y });
-        if (r3.selectedAction === 'move' && p.fuel > 0 && d > 0 && d <= p.move && !isRock(x, y) && !shipAt(x, y)) {
-          ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
-          ctx.fillRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2.5;
-          ctx.strokeRect(px + 2, py + 2, cellSize - 4, cellSize - 4);
-        } else if (r3.selectedAction === 'shoot' && p.fuel > 0 && d > 0 && d <= p.range) {
-          ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
-          ctx.fillRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
-        }
-      }
+    if (checkWinner()) return;
 
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(px, py, cellSize, cellSize);
+    battle.phase = 'code';
+    battle.activeTeam = null;
+    syncR3UI();
+    drawBattle();
+  }
+
+  function checkWinner() {
+    if (battle.a.hp > 0 && battle.b.hp > 0) return false;
+    battle.phase = 'over';
+    clearInterval(moveTimerId);
+    syncR3UI();
+    drawBattle();
+
+    const aWon = battle.b.hp <= 0;
+    const modal = document.getElementById('r3-gameover');
+    const nextBtn = document.getElementById('btn-next-bracket');
+    document.getElementById('r3-go-icon').textContent = aWon ? '🏆' : '💥';
+    document.getElementById('r3-go-title').textContent = aWon ? `${battle.a.name} WON!` : `${battle.b.name} WON!`;
+
+    if (aWon && state.bracketIdx < R3_BRACKET.length - 1) {
+      document.getElementById('r3-go-desc').textContent = `You sank ${battle.b.name}! Ready for the ${R3_BRACKET[state.bracketIdx + 1].stage}?`;
+      nextBtn.classList.remove('hidden');
+    } else if (aWon) {
+      document.getElementById('r3-go-desc').textContent = 'IRON TIDE GRAND CHAMPION! You won all 3 knockout matches!';
+      nextBtn.classList.add('hidden');
+    } else {
+      document.getElementById('r3-go-desc').textContent = 'Upgrade your ship at the 3 Pirate Stalls or try a rematch!';
+      nextBtn.classList.add('hidden');
     }
+
+    if (aWon) {
+      sfx.win();
+      try { if (typeof confetti === 'function') confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } }); } catch (_) {}
+    } else {
+      sfx.err();
+    }
+
+    modal.classList.remove('hidden');
+    return true;
   }
 
-  // Cartoon Rocks
-  r3.rocks.forEach(rk => {
-    const cx = (rk.x + 0.5) * cellSize, cy = (rk.y + 0.5) * cellSize;
-    ctx.fillStyle = '#64748b';
-    ctx.beginPath();
-    ctx.arc(cx, cy, cellSize * 0.35, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#16243b';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-  });
+  /* ==================== CANVAS RENDERER (8x8 PROJECTOR GRID) ==================== */
+  const canvas = document.getElementById('battle-canvas');
+  const ctx = canvas.getContext('2d');
 
-  // Fuel Crates
-  r3.crates.forEach(cr => {
-    const px = cr.x * cellSize + cellSize * 0.18, py = cr.y * cellSize + cellSize * 0.18;
-    const sz = cellSize * 0.64;
-    ctx.fillStyle = '#fb923c';
-    ctx.fillRect(px, py, sz, sz);
-    ctx.strokeStyle = '#16243b';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(px, py, sz, sz);
-    ctx.fillStyle = '#fff';
-    ctx.font = `bold ${Math.floor(cellSize * 0.36)}px Fredoka`;
+  function resizeCanvas() {
+    const wrap = document.getElementById('canvas-wrap');
+    const size = Math.max(260, Math.floor(wrap.clientWidth));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    canvas.style.width = `${size}px`;
+    canvas.style.height = `${size}px`;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function drawBattle() {
+    if (!battle) return;
+    const size = canvas.clientWidth;
+    if (!size) return;
+    const pad = 22;
+    const cell = (size - pad * 2) / GRID;
+
+    ctx.clearRect(0, 0, size, size);
+
+    // Background frame
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(0, 0, size, size);
+
+    // Coordinate labels (A-H, 1-8)
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 11px Nunito, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('⛽', (cr.x + 0.5) * cellSize, (cr.y + 0.5) * cellSize);
-  });
+    for (let i = 0; i < GRID; i++) {
+      ctx.fillText(COL_LABELS[i], pad + i * cell + cell / 2, pad / 2 + 1);
+      ctx.fillText(String(i + 1), pad / 2, pad + i * cell + cell / 2);
+    }
 
-  // Last-Turn Movement & Shot Trails (Easy Visual Tracking!)
-  r3.trails.forEach(tr => {
-    const x1 = (tr.x1 + 0.5) * cellSize, y1 = (tr.y1 + 0.5) * cellSize;
-    const x2 = (tr.x2 + 0.5) * cellSize, y2 = (tr.y2 + 0.5) * cellSize;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
-    if (tr.type === 'move') {
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    const mover = battle.phase === 'move' ? (battle.activeTeam === 'a' ? battle.a : battle.b) : null;
+    const enemy = battle.phase === 'move' ? (battle.activeTeam === 'a' ? battle.b : battle.a) : null;
+
+    // Draw 8x8 tiles
+    for (let x = 0; x < GRID; x++) {
+      for (let y = 0; y < GRID; y++) {
+        const px = pad + x * cell;
+        const py = pad + y * cell;
+        const storm = isInStorm(x, y);
+
+        ctx.fillStyle = storm ? '#7e22ce' : ((x + y) % 2 === 0 ? '#38bdf8' : '#0284c7');
+        ctx.fillRect(px, py, cell, cell);
+
+        // Highlight valid moves or shot target
+        if (mover && battle.selectedAct === 'move') {
+          const d = manhattan(mover.x, mover.y, x, y);
+          if (d >= 1 && d <= mover.move && !isRock(x, y) && !(x === enemy.x && y === enemy.y)) {
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.52)';
+            ctx.fillRect(px + 2, py + 2, cell - 4, cell - 4);
+          }
+        }
+        if (mover && battle.selectedAct === 'shoot') {
+          const d = manhattan(mover.x, mover.y, x, y);
+          if (d >= 1 && d <= mover.range) {
+            ctx.fillStyle = (x === enemy.x && y === enemy.y) ? 'rgba(244, 63, 94, 0.65)' : 'rgba(251, 113, 133, 0.28)';
+            ctx.fillRect(px + 2, py + 2, cell - 4, cell - 4);
+          }
+        }
+
+        ctx.strokeStyle = 'rgba(22, 36, 59, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px, py, cell, cell);
+
+        if (storm) {
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.font = `${Math.floor(cell * 0.34)}px sans-serif`;
+          ctx.fillText('⚡', px + cell / 2, py + cell / 2);
+        }
+      }
+    }
+
+    // Draw Rocks
+    battle.rocks.forEach(r => {
+      const cx = pad + r.x * cell + cell / 2;
+      const cy = pad + r.y * cell + cell / 2;
+      ctx.fillStyle = '#475569';
+      ctx.strokeStyle = '#16243b';
       ctx.lineWidth = 2.5;
-    } else {
-      ctx.setLineDash([8, 4]);
-      ctx.strokeStyle = 'rgba(253,224,71,0.85)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, cell * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // Draw Dotted Move / Shot Trails
+    battle.trails.forEach(t => {
+      ctx.save();
+      ctx.strokeStyle = t.kind === 'shoot' ? '#fef08a' : '#ffffff';
+      ctx.lineWidth = t.kind === 'shoot' ? 4 : 3;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(pad + t.fromX * cell + cell / 2, pad + t.fromY * cell + cell / 2);
+      ctx.lineTo(pad + t.toX * cell + cell / 2, pad + t.toY * cell + cell / 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // Draw Ships
+    [battle.a, battle.b].forEach(ship => {
+      if (ship.hp <= 0) return;
+      const cx = pad + ship.x * cell + cell / 2;
+      const cy = pad + ship.y * cell + cell / 2;
+
+      // Active glow ring
+      if (mover && mover.id === ship.id) {
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, cell * 0.44, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Chunky cartoon ship circle
+      ctx.fillStyle = ship.color;
+      ctx.strokeStyle = '#16243b';
       ctx.lineWidth = 3;
-    }
-    ctx.stroke();
-    ctx.restore();
-  });
-
-  // Chunky Cartoon Ships
-  r3.ships.filter(s => s.alive).forEach(sh => {
-    const cx = (sh.x + 0.5) * cellSize, cy = (sh.y + 0.5) * cellSize;
-    const r = cellSize * 0.35;
-
-    if (!sh.isPlayer && r3.selectedAction === 'shoot' && p.alive && p.fuel > 0 && distGrid(p, sh) <= p.range) {
-      ctx.strokeStyle = '#fde047';
-      ctx.lineWidth = 3.5;
       ctx.beginPath();
-      ctx.arc(cx, cy, r + 5 + Math.sin(now * 7) * 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, cell * 0.36, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
-    }
 
-    if (sh.shield) {
-      ctx.strokeStyle = '#4ade80';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `900 ${Math.floor(cell * 0.34)}px Fredoka, sans-serif`;
+      ctx.fillText(ship.id === 'a' ? 'A' : 'B', cx, cy - 2);
+
+      // Tiny HP pill below ship
+      ctx.fillStyle = '#16243b';
+      ctx.fillRect(cx - cell * 0.32, cy + cell * 0.16, cell * 0.64, 11);
+      ctx.fillStyle = '#4ade80';
+      const pct = Math.max(0, ship.hp / ship.maxHp);
+      ctx.fillRect(cx - cell * 0.30, cy + cell * 0.18, (cell * 0.60) * pct, 7);
+    });
+
+    // Floating Damage / Heal Popups
+    battle.popups.forEach(p => {
+      const cx = pad + p.x * cell + cell / 2;
+      const cy = pad + p.y * cell + cell * 0.18;
+      ctx.font = '900 15px Fredoka, sans-serif';
+      ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = sh.color;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - r);
-    ctx.lineTo(cx + r * 0.85, cy + r * 0.45);
-    ctx.lineTo(cx, cy + r * 0.85);
-    ctx.lineTo(cx - r * 0.85, cy + r * 0.45);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#16243b';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-
-    // Crisp HP bar
-    const bw = cellSize * 0.8, bh = 5;
-    const bx = cx - bw / 2, by = sh.y * cellSize + 2;
-    ctx.fillStyle = '#16243b';
-    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-    ctx.fillStyle = '#4ade80';
-    ctx.fillRect(bx, by, bw * (sh.hp / sh.maxHp), bh);
-  });
-
-  // Projectiles
-  r3.projectiles = r3.projectiles.filter(pr => {
-    pr.t += 0.09;
-    const x = pr.x1 + (pr.x2 - pr.x1) * pr.t;
-    const y = pr.y1 + (pr.y2 - pr.y1) * pr.t;
-    ctx.fillStyle = '#fde047';
-    ctx.beginPath();
-    ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#16243b';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    if (pr.t >= 1) {
-      r3.explosions.push({ x: pr.x2, y: pr.y2, r: 6, alpha: 1, color: '#fb7185' });
-      return false;
-    }
-    return true;
-  });
-
-  // Explosions
-  r3.explosions = r3.explosions.filter(ex => {
-    ex.r += 2.5;
-    ex.alpha -= 0.06;
-    if (ex.alpha <= 0) return false;
-    ctx.strokeStyle = ex.color;
-    ctx.globalAlpha = ex.alpha;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    return true;
-  });
-
-  // Floating Damage / Heal Popups
-  r3.floatTexts = r3.floatTexts.filter(ft => {
-    ft.y -= 0.7;
-    ft.alpha -= 0.018;
-    if (ft.alpha <= 0) return false;
-    ctx.save();
-    ctx.globalAlpha = ft.alpha;
-    ctx.font = `900 ${Math.max(12, Math.floor(cellSize * 0.34))}px Fredoka`;
-    ctx.textAlign = 'center';
-    ctx.lineWidth = 3.5;
-    ctx.strokeStyle = '#16243b';
-    ctx.strokeText(ft.text, ft.x, ft.y);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
-    ctx.restore();
-    return true;
-  });
-}
-
-function startBattleLoop() {
-  if (state.r3.animId) cancelAnimationFrame(state.r3.animId);
-  function loop() {
-    if (state.stage === 'r3') drawBattle();
-    state.r3.animId = requestAnimationFrame(loop);
+      ctx.strokeText(p.text, cx, cy);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, cx, cy);
+    });
   }
-  loop();
-}
 
-canvas.addEventListener('click', (e) => {
-  const r3 = state.r3;
-  const p = r3.ships[0];
-  if (r3.gameOver || !p || !p.alive) return;
-  const rect = canvas.getBoundingClientRect();
-  const gx = Math.floor((e.clientX - rect.left) / cellSize);
-  const gy = Math.floor((e.clientY - rect.top) / cellSize);
-  if (gx < 0 || gy < 0 || gx >= GRID || gy >= GRID) return;
-
-  if (r3.selectedAction === 'move') {
-    if (p.fuel <= 0) return toast('Out of Fuel! Use Shield.', 'error');
-    const d = distGrid(p, { x: gx, y: gy });
-    if (d === 0 || d > p.move) return toast(`Tap a highlighted box (within ${p.move})!`, 'warn');
-    if (isRock(gx, gy) || shipAt(gx, gy)) return toast('Blocked!', 'error');
-    triggerPlayerAction('move', gx, gy);
-  } else if (r3.selectedAction === 'shoot') {
-    if (p.fuel <= 0) return toast('Out of Fuel! Use Shield.', 'error');
-    const target = shipAt(gx, gy);
-    if (!target || target.isPlayer) return toast('Tap an enemy ship in range!', 'warn');
-    if (distGrid(p, target) > p.range) return toast(`Too far! Range is ${p.range}.`, 'error');
-    triggerPlayerAction('shoot', gx, gy);
-  } else {
-    triggerPlayerAction('shield', p.x, p.y);
-  }
-});
-
-// ==================== CONTROLS ====================
-document.getElementById('tab-r1').addEventListener('click', () => { SoundFX.play('pop'); setStage('r1'); });
-document.getElementById('tab-r2').addEventListener('click', () => { SoundFX.play('pop'); setStage('r2'); });
-document.getElementById('tab-r3').addEventListener('click', () => { SoundFX.play('pop'); setStage('r3'); });
-document.getElementById('btn-go-r2').addEventListener('click', () => { SoundFX.play('pop'); setStage('r2'); });
-document.getElementById('btn-go-r3').addEventListener('click', () => { SoundFX.play('pop'); setStage('r3'); });
-
-document.getElementById('mkt-new').addEventListener('click', () => { SoundFX.play('pop'); state.market = 'new'; renderRound2(); });
-document.getElementById('mkt-scrap').addEventListener('click', () => { SoundFX.play('pop'); state.market = 'scrap'; renderRound2(); });
-
-document.querySelectorAll('.bracket-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    SoundFX.play('pop');
-    state.bracketOverride = btn.dataset.bracket;
-    renderRound2();
-    toast(`Scrapyard set to ${btn.textContent} Gold`, 'info');
+  canvas.addEventListener('click', e => {
+    if (!battle || battle.phase !== 'move') return;
+    const rect = canvas.getBoundingClientRect();
+    const pad = 22;
+    const cell = (rect.width - pad * 2) / GRID;
+    const tx = Math.floor((e.clientX - rect.left - pad) / cell);
+    const ty = Math.floor((e.clientY - rect.top - pad) / cell);
+    if (tx < 0 || ty < 0 || tx >= GRID || ty >= GRID) return;
+    executeMoveAction(tx, ty);
   });
-});
 
-document.getElementById('btn-bonus-gold').addEventListener('click', () => {
-  state.gold += 150;
-  SoundFX.play('coin');
-  renderRound2();
-  updateNavGold();
-  toast('+150 Gold!', 'success');
-});
+  /* ==================== EVENT LISTENERS ==================== */
+  document.getElementById('tab-r1').addEventListener('click', () => setTab('r1'));
+  document.getElementById('tab-r2').addEventListener('click', () => setTab('r2'));
+  document.getElementById('tab-r3').addEventListener('click', () => setTab('r3'));
+  document.getElementById('btn-go-r2').addEventListener('click', () => setTab('r2'));
+  document.getElementById('btn-go-r3').addEventListener('click', () => setTab('r3'));
 
-document.getElementById('act-move').addEventListener('click', () => { SoundFX.play('pop'); state.r3.selectedAction = 'move'; renderR3UI(); });
-document.getElementById('act-shoot').addEventListener('click', () => { SoundFX.play('pop'); state.r3.selectedAction = 'shoot'; renderR3UI(); });
-document.getElementById('act-shield').addEventListener('click', () => {
-  SoundFX.play('pop');
-  state.r3.selectedAction = 'shield';
-  renderR3UI();
-  const p = state.r3.ships[0];
-  if (p && p.alive && !state.r3.gameOver) triggerPlayerAction('shield', p.x, p.y);
-});
-
-document.querySelectorAll('.log-filter-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    SoundFX.play('pop');
-    state.r3.logFilter = btn.dataset.logf;
-    renderBattleLog();
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+    toast(soundOn ? 'Sound On' : 'Sound Muted', 'blue');
   });
-});
 
-document.getElementById('btn-replay-r3').addEventListener('click', () => { SoundFX.play('pop'); initBattle(); });
-document.getElementById('btn-back-r2').addEventListener('click', () => { SoundFX.play('pop'); setStage('r2'); });
+  document.getElementById('btn-reset-all').addEventListener('click', () => {
+    clearInterval(moveTimerId);
+    clearInterval(raceTimerId);
+    clearInterval(r2ModalTimer);
+    state.gold = 0;
+    state.r1Timer = 20 * 60;
+    state.r2Timer = 20 * 60;
+    state.r1Opened = {};
+    state.r1Tries = {};
+    state.ship = { hull: null, cannon: null, engine: null };
+    state.bracketIdx = 0;
+    battle = null;
+    updateGoldUI();
+    renderR1();
+    renderR2();
+    setTab('r1');
+    toast('Demo reset!', 'yellow');
+  });
 
-document.getElementById('btn-sound').addEventListener('click', () => {
-  const on = SoundFX.toggle();
-  document.getElementById('btn-sound').textContent = on ? '🔊' : '🔇';
-});
+  document.getElementById('btn-sim-teammate').addEventListener('click', () => {
+    sfx.win();
+    state.gold += 50;
+    updateGoldUI();
+    toast('📱 Teammate solved a Medium chest! +50G to Team Wallet!', 'green');
+  });
 
-document.getElementById('btn-reset-all').addEventListener('click', () => {
-  SoundFX.play('pop');
-  state.gold = 0;
-  state.r1Unlocked = {};
-  state.r1Tries = {};
-  state.r1Seconds = 300;
-  state.bracketOverride = null;
-  state.ship = { hull: null, cannon: null, motor: null, tanks: 0 };
-  state.r3.initialized = false;
-  setStage('r1');
-  renderRound1();
-  updateNavGold();
-  toast('Demo reset!', 'info');
-});
+  document.getElementById('m1-close').addEventListener('click', () => {
+    document.getElementById('modal-r1').classList.add('hidden');
+  });
 
-window.addEventListener('resize', () => { if (state.stage === 'r3') resizeCanvas(); });
+  // Round 2 controls
+  document.getElementById('btn-bonus-gold').addEventListener('click', () => {
+    sfx.win();
+    state.gold += 150;
+    updateGoldUI();
+    renderR2();
+    toast('+150 Demo Gold added!', 'yellow');
+  });
 
-window.addEventListener('load', () => {
-  renderRound1();
-  startR1Timer();
-  setStage('r1');
-});
+  ['cannon', 'engine', 'hull'].forEach(s => {
+    document.getElementById(`stall-${s}`).addEventListener('click', () => {
+      sfx.tap();
+      state.r2Stall = s;
+      renderR2();
+    });
+  });
+
+  document.getElementById('m2-close').addEventListener('click', () => {
+    clearInterval(r2ModalTimer);
+    document.getElementById('modal-r2').classList.add('hidden');
+  });
+
+  document.getElementById('m2-clear').addEventListener('click', () => {
+    if (!r2PendingPart) return;
+    sfx.tap();
+    r2PickedItems = [];
+    document.getElementById('m2-feedback').classList.add('hidden');
+    const { stallType, part } = r2PendingPart;
+    if (stallType === 'cannon') renderCodeStripUI(CODE_STRIP_TASKS[part.tierIdx]);
+    else if (stallType === 'engine') renderSwitchUI(SWITCH_TASKS[part.tierIdx]);
+    else renderArmorCardUI(ARMOR_CARD_TASKS[part.tierIdx]);
+  });
+
+  document.getElementById('m2-submit').addEventListener('click', checkStallTask);
+
+  // Round 3 controls
+  document.getElementById('mode-ai').addEventListener('click', () => {
+    state.r3Mode = 'ai';
+    initBattle(true);
+    toast('Switched to Play vs AI', 'blue');
+  });
+  document.getElementById('mode-host').addEventListener('click', () => {
+    state.r3Mode = 'host';
+    initBattle(true);
+    toast('🎤 Live Host Mode: Control both ships offline!', 'purple');
+  });
+
+  document.getElementById('btn-start-race').addEventListener('click', () => startCodingRace(false));
+  document.getElementById('btn-show-stage-q').addEventListener('click', () => startCodingRace(true));
+  document.getElementById('btn-host-a').addEventListener('click', () => {
+    sfx.win();
+    addLog('info', '🎤 Host: Team A answered first! (15s to move)');
+    beginMovePhase('a');
+  });
+  document.getElementById('btn-host-b').addEventListener('click', () => {
+    sfx.win();
+    addLog('info', '🎤 Host: Team B answered first! (15s to move)');
+    beginMovePhase('b');
+  });
+
+  document.getElementById('m3-close').addEventListener('click', () => {
+    clearInterval(raceTimerId);
+    document.getElementById('modal-r3').classList.add('hidden');
+  });
+
+  document.getElementById('act-move').addEventListener('click', () => {
+    if (!battle || battle.phase !== 'move') return;
+    sfx.tap();
+    battle.selectedAct = 'move';
+    syncR3UI();
+    drawBattle();
+  });
+  document.getElementById('act-shoot').addEventListener('click', () => {
+    if (!battle || battle.phase !== 'move') return;
+    sfx.tap();
+    battle.selectedAct = 'shoot';
+    syncR3UI();
+    drawBattle();
+  });
+  document.getElementById('act-repair').addEventListener('click', () => {
+    if (!battle || battle.phase !== 'move') return;
+    if (battle.selectedAct === 'repair') {
+      const mover = battle.activeTeam === 'a' ? battle.a : battle.b;
+      executeMoveAction(mover.x, mover.y);
+      return;
+    }
+    sfx.tap();
+    battle.selectedAct = 'repair';
+    syncR3UI();
+    drawBattle();
+  });
+
+  ['all', 'hits', 'you'].forEach(f => {
+    document.getElementById(`log-filter-${f}`).addEventListener('click', () => {
+      sfx.tap();
+      state.logFilter = f;
+      renderLogs();
+    });
+  });
+
+  document.getElementById('btn-next-bracket').addEventListener('click', () => {
+    state.bracketIdx = Math.min(R3_BRACKET.length - 1, state.bracketIdx + 1);
+    initBattle(true);
+  });
+  document.getElementById('btn-replay-r3').addEventListener('click', () => initBattle(true));
+  document.getElementById('btn-back-r2').addEventListener('click', () => setTab('r2'));
+
+  window.addEventListener('resize', () => {
+    if (state.tab === 'r3') {
+      resizeCanvas();
+      drawBattle();
+    }
+  });
+
+  window.onload = () => {
+    updateGoldUI();
+    renderR1();
+    setTab('r1');
+  };
+})();
 </script>
 </body>
 </html>
